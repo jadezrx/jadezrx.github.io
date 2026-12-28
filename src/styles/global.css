@@ -26,6 +26,8 @@
 
 html {
   background: var(--night);
+  /* Opening a Real Shot hides the scrollbar: its room stays, so nothing shifts. */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -89,6 +91,27 @@ a:hover {
   font-size: 14px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/* What a Scene offers to open: its Real Shot, a demo, the code. */
+.pencil-link {
+  display: inline-block;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--blue-pencil);
+  font: 700 24px/1.6 var(--font-note);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.pencil-link[hidden] {
+  display: none;
+}
+
+.pencil-link:hover {
+  color: var(--lamp);
 }
 
 .visually-hidden {

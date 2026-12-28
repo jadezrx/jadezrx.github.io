@@ -1,0 +1,22 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { title, links } = Astro.props.project;
+const shownLinks = [
+  { label: 'Live demo', href: links?.demo },
+  { label: 'Code', href: links?.code },
+].filter((link) => link.href);
+---
+
+{
+  shownLinks.map(({ label, href }) => (
+    <a class="pencil-link" href={href}>
+      {label}
+      <span class="visually-hidden">: {title}</span>
+    </a>
+  ))
+}

@@ -1,5 +1,22 @@
+import type { ImageMetadata } from 'astro';
+import lakeErieBefore from '../assets/real-shots/lake-erie-before.webp';
+import lakeErieBloom from '../assets/real-shots/lake-erie-bloom.webp';
+import lakeErieResult from '../assets/real-shots/lake-erie-result.webp';
+
 /** Each Piece needs its drawing in the Landscape and in its Scene. */
 export type Piece = 'the lake' | 'the field' | 'the lanterns' | 'the stars' | 'the house';
+
+/** The actual results. The four answers hold in 100 words, and every figure comes from the project. */
+export interface RealShot {
+  /** One to three, in the order of the story. `alt` gives the result to someone who cannot see it. */
+  images: { src: ImageMetadata; caption: string; alt: string }[];
+  question: string;
+  did: string;
+  found: string;
+  next: string;
+  /** Required by the source of the images, if any. */
+  credit?: string;
+}
 
 export interface Project {
   /** Two digits. Also gives the Scene its address: "01" is at #sc-01. */
@@ -13,6 +30,8 @@ export interface Project {
   tools: string[];
   /** Only links a visitor can open: no private repository. */
   links?: { demo?: string; code?: string };
+  /** Without it, the Scene has no "See the real shot" button. */
+  realShot?: RealShot;
 }
 
 export const projects: Project[] = [
@@ -25,6 +44,31 @@ export const projects: Project[] = [
     action:
       'Compared Sentinel-2 images of Lake Erie before and during the 2022 bloom, and mapped 1,693 km² of rising chlorophyll.',
     tools: ['Python', 'Sentinel-2', 'NDCI'],
+    realShot: {
+      images: [
+        {
+          src: lakeErieBefore,
+          caption: 'June 28, 2022: before the bloom',
+          alt: 'Satellite view of western Lake Erie on June 28, 2022, before the bloom: the water is dark blue, slightly turquoise in the shallow west.',
+        },
+        {
+          src: lakeErieBloom,
+          caption: 'September 1, 2022: during the bloom',
+          alt: 'The same view on September 1, 2022, during the bloom: bright green water spreads from Maumee Bay, at the western end of the lake.',
+        },
+        {
+          src: lakeErieResult,
+          caption: 'Rise in chlorophyll: moderate in orange, severe in red',
+          alt: 'Map of the change between the two dates: a large red area of severe chlorophyll increase around Maumee Bay, edged with orange, and scattered orange areas of moderate increase further east.',
+        },
+      ],
+      question: 'Can satellite images show where algae bloomed in Lake Erie in 2022, and how far?',
+      did: "I compared Sentinel-2 images from June 28 and September 1 with NDCI, an index of chlorophyll, and masked the land so crops wouldn't count as algae.",
+      found:
+        "Chlorophyll rose over 1,693 km², 19% of the water analyzed, including a sharp rise across 350 km². The strongest signal is near Maumee Bay, which matches NOAA's bulletins.",
+      next: 'Average several dates instead of comparing two days, and calibrate the thresholds with chlorophyll measured in the water.',
+      credit: 'Contains modified Copernicus Sentinel data (2022)',
+    },
   },
   {
     number: '02',

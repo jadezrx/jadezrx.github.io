@@ -1,0 +1,405 @@
+---
+import { Image } from 'astro:assets';
+import type { Project, RealShot } from '../data/projects';
+import ProjectLinks from './ProjectLinks.astro';
+
+interface Props {
+  project: Project;
+  realShot: RealShot;
+}
+
+const { project, realShot } = Astro.props;
+const { number, title } = project;
+const { images, question, did, found, next, credit } = realShot;
+const id = `real-shot-${number}`;
+const several = images.length > 1;
+---
+
+{/* Hidden until the script runs: nothing opens without it. */}
+<button class="pencil-link" type="button" aria-haspopup="dialog" data-real-shot={id} hidden>
+  See the real shot
+  <span class="visually-hidden">: {title}</span>
+</button>
+
+<dialog id={id} aria-labelledby={`${id}-title`}>
+  <div class="layout">
+    <header>
+      <div>
+        <p class="slate">SC {number} · Real shot</p>
+        <h4 id={`${id}-title`}>{title}</h4>
+      </div>
+      <button class="tool" type="button" aria-label="Close" data-close>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+      </button>
+    </header>
+    <div class="body">
+      <div class="viewer">
+        <div class="frame">
+          {
+            images.map(({ src, alt }, index) => (
+              // A lazy image inside a closed dialog is not downloaded.
+              <Image
+                src={src}
+                alt={alt}
+                widths={[1200, src.width]}
+                sizes="(width < 900px) 100vw, 60vw"
+                quality={80}
+                loading="lazy"
+                hidden={index > 0}
+                style={`--ratio: ${src.width / src.height}`}
+              />
+            ))
+          }
+        </div>
+        <div class="controls">
+          {
+            several && (
+              <button class="tool" type="button" aria-label="Previous image" data-step="-1">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" /></svg>
+              </button>
+            )
+          }
+          <div class="captions" aria-live="polite">
+            {
+              images.map(({ caption }, index) => (
+                <p hidden={index > 0}>
+                  {several && <span class="count">{`${index + 1} / ${images.length}`}</span>}
+                  {caption}
+                </p>
+              ))
+            }
+          </div>
+          {
+            several && (
+              <button class="tool" type="button" aria-label="Next image" data-step="1">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg>
+              </button>
+            )
+          }
+          <button class="tool zoom" type="button" aria-label="Zoom" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 16l5 5M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14"></path>
+              <path class="plus" d="M10 7v6"></path>
+              <path d="M7 10h6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="account">
+        <dl>
+          <dt>The question</dt>
+          <dd>{question}</dd>
+          <dt>What I did</dt>
+          <dd>{did}</dd>
+          <dt>What I found</dt>
+          <dd>{found}</dd>
+          <dt>What I'd do next</dt>
+          <dd>{next}</dd>
+        </dl>
+        <div class="links"><ProjectLinks project={project} /></div>
+        {credit && <p class="credit">{credit}</p>}
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  for (const opener of document.querySelectorAll<HTMLButtonElement>('[data-real-shot]')) {
+    const dialog = document.querySelector<HTMLDialogElement>(`#${opener.dataset.realShot}`)!;
+    const frame = dialog.querySelector<HTMLElement>('.frame')!;
+    const zoom = dialog.querySelector<HTMLButtonElement>('.zoom')!;
+    const images = [...frame.querySelectorAll('img')];
+    const captions = [...dialog.querySelectorAll('.captions p')];
+    const fittedSizes = images[0].sizes;
+    let current = 0;
+
+    const show = (index: number) => {
+      current = (index + images.length) % images.length;
+      images.forEach((image, i) => (image.hidden = i !== current));
+      captions.forEach((caption, i) => caption.toggleAttribute('hidden', i !== current));
+    };
+
+    const setZoom = (zoomed: boolean) => {
+      zoom.setAttribute('aria-pressed', String(zoomed));
+      frame.classList.toggle('zoomed', zoomed);
+      if (zoomed) {
+        frame.tabIndex = 0;
+        frame.role = 'region';
+        frame.ariaLabel = 'Zoomed image';
+      } else {
+        for (const name of ['tabindex', 'role', 'aria-label']) frame.removeAttribute(name);
+      }
+      // Zoomed, each image is worth its largest file.
+      for (const image of images) image.sizes = zoomed ? `${image.getAttribute('width')}px` : fittedSizes;
+      frame.scrollTo(
+        (frame.scrollWidth - frame.clientWidth) / 2,
+        (frame.scrollHeight - frame.clientHeight) / 2,
+      );
+    };
+
+    opener.hidden = false;
+    opener.addEventListener('click', () => dialog.showModal());
+
+    for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+      button.addEventListener('click', () => show(current + Number(button.dataset.step)));
+    }
+    zoom.addEventListener('click', () => setZoom(!frame.classList.contains('zoomed')));
+    dialog.addEventListener('keydown', (event) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      // On the zoomed image the arrows move around it; with a modifier they belong to the browser.
+      if (!step || event.target === frame || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      show(current + step);
+    });
+
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    // The layout covers the whole dialog, so only a press on the backdrop targets the dialog itself.
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (event) => (pressedOutside = event.target === dialog));
+    dialog.addEventListener('click', (event) => {
+      if (pressedOutside && event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      show(0);
+      setZoom(false);
+      // Safari does not focus a clicked button, so it would not return there by itself.
+      opener.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  dialog {
+    width: 80%;
+    max-width: none;
+    height: 80dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: var(--sheet);
+    color: var(--moonlight);
+    box-shadow: 0 14px 60px rgb(0 0 0 / 0.6);
+  }
+
+  dialog::backdrop {
+    background: rgb(5 8 20 / 0.82);
+  }
+
+  /* The page behind stays where it is. The backdrop does not cover the scrollbar's room, which
+     shows this background: night as seen through the backdrop. */
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+    background: #070a19;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  header {
+    display: flex;
+    gap: 16px;
+    align-items: start;
+    justify-content: space-between;
+    padding: 16px 16px 14px 28px;
+  }
+
+  .slate {
+    color: var(--haze);
+    font-family: var(--font-label);
+    font-size: 14px;
+  }
+
+  h4 {
+    font-size: 26px;
+    line-height: 1.15;
+  }
+
+  .tool {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--moonlight);
+    cursor: pointer;
+  }
+
+  .tool:focus-visible {
+    outline-offset: -4px;
+  }
+
+  @media (hover: hover) {
+    .tool:hover {
+      color: var(--lamp);
+    }
+  }
+
+  .tool svg {
+    width: 24px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  .body {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 34%, 400px);
+    gap: 28px;
+    min-height: 0;
+    padding: 0 28px 20px;
+  }
+
+  .viewer {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .frame {
+    flex: 1;
+    min-height: 0;
+    background: var(--night);
+  }
+
+  .frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .frame img[hidden] {
+    display: none;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+  }
+
+  .captions {
+    flex: 1;
+    color: var(--mist);
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .count {
+    margin-right: 8px;
+    color: var(--haze);
+    font-family: var(--font-label);
+    white-space: nowrap;
+  }
+
+  .zoom {
+    display: none;
+  }
+
+  .zoom[aria-pressed='true'] {
+    color: var(--lamp);
+  }
+
+  .zoom[aria-pressed='true'] .plus {
+    visibility: hidden;
+  }
+
+  .account {
+    overflow-y: auto;
+    padding-bottom: 4px;
+  }
+
+  dt {
+    color: var(--lamp);
+    font-family: var(--font-label);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  dd {
+    margin-bottom: 10px;
+    color: var(--mist);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+  }
+
+  .credit {
+    color: var(--haze);
+    font-size: 13px;
+  }
+
+  /* Phones, held either way, and small windows: the whole screen, scrolling under the title. */
+  @media (width < 900px) or (height < 500px) {
+    dialog {
+      width: 100%;
+      height: 100dvh;
+    }
+
+    header {
+      padding: 10px 8px 10px 20px;
+    }
+
+    h4 {
+      font-size: 21px;
+    }
+
+    .body {
+      display: block;
+      overflow-y: auto;
+      padding: 0 0 24px;
+      overscroll-behavior: contain;
+    }
+
+    .viewer {
+      display: block;
+    }
+
+    .frame img {
+      height: auto;
+      max-height: 60dvh;
+    }
+
+    .frame.zoomed {
+      max-height: 60dvh;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    /* 2.5 times the fitted image, whether the width or the height was holding it. */
+    .frame.zoomed img {
+      width: min(250%, 150dvh * var(--ratio));
+      max-width: none;
+      max-height: none;
+    }
+
+    .controls {
+      padding-inline: 8px;
+    }
+
+    .zoom {
+      display: grid;
+    }
+
+    .account {
+      overflow: visible;
+      padding: 12px 20px 0;
+    }
+  }
+</style>

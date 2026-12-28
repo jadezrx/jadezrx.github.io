@@ -1,5 +1,7 @@
 ---
 import type { Piece, Project } from '../data/projects';
+import ProjectLinks from './ProjectLinks.astro';
+import RealShot from './RealShot.astro';
 import FieldDrawing from './scene/FieldDrawing.astro';
 import HouseDrawing from './scene/HouseDrawing.astro';
 import LakeDrawing from './scene/LakeDrawing.astro';
@@ -35,13 +37,10 @@ const drawings: Record<Piece, { Drawing: typeof LakeDrawing; description: string
   },
 };
 
-const { number, piece, place, camera, title, action, tools, links } = Astro.props.project;
+const { project } = Astro.props;
+const { number, piece, place, camera, title, action, tools } = project;
 const { Drawing, description } = drawings[piece];
 const address = `sc-${number}`;
-const shownLinks = [
-  { label: 'Live demo', href: links?.demo },
-  { label: 'Code', href: links?.code },
-].filter((link) => link.href);
 ---
 
 <article id={address} aria-labelledby={`${address}-title`}>
@@ -68,20 +67,10 @@ const shownLinks = [
     <dt>Tools</dt>
     <dd>{tools.join(' · ')}</dd>
   </dl>
-  {
-    shownLinks.length > 0 && (
-      <ul class="links">
-        {shownLinks.map(({ label, href }) => (
-          <li>
-            <a href={href}>
-              {label}
-              <span class="visually-hidden">: {title}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  <div class="links">
+    {project.realShot && <RealShot project={project} realShot={project.realShot} />}
+    <ProjectLinks project={project} />
+  </div>
 </article>
 
 <style>
@@ -178,19 +167,5 @@ const shownLinks = [
     flex-wrap: wrap;
     gap: 4px 28px;
     margin-top: 10px;
-    font-family: var(--font-note);
-    font-size: 24px;
-    font-weight: 700;
-  }
-
-  .links a {
-    display: inline-block;
-    padding-block: 4px;
-    color: var(--blue-pencil);
-    text-underline-offset: 4px;
-  }
-
-  .links a:hover {
-    color: var(--lamp);
   }
 </style>
