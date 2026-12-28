@@ -1,0 +1,75 @@
+<header id="top" class="opening">
+  <nav class="wrap menu" aria-label="Main">
+    <a class="name" href="#top">Jade Zhang</a>
+    <ul>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </nav>
+  <div class="wrap title">
+    <p class="label">A data film by</p>
+    <h1>Jade Zhang</h1>
+    <p class="sentence">
+      Data analyst. Every piece of this scene is a project. Pick one, or scroll.
+    </p>
+  </div>
+</header>
+
+<style>
+  .opening {
+    min-height: min(760px, 100svh);
+    padding-bottom: 80px;
+    background: linear-gradient(180deg, #121836 0%, #231f4a 48%, #42305a 78%, #6a4256 100%);
+  }
+
+  .menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 24px;
+    padding-block: 20px;
+  }
+
+  .menu ul {
+    display: flex;
+    gap: 28px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .menu a {
+    display: inline-block;
+    padding-block: 10px;
+    text-decoration: none;
+  }
+
+  .name {
+    font-family: var(--font-title);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .title {
+    padding-top: 28px;
+  }
+
+  .title .label {
+    margin-bottom: 10px;
+    letter-spacing: 0.2em;
+  }
+
+  h1 {
+    font-size: clamp(60px, 11vw, 104px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  .sentence {
+    max-width: 470px;
+    margin-top: 18px;
+    color: var(--mist);
+    font-size: 18px;
+  }
+</style>

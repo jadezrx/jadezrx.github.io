@@ -1,0 +1,38 @@
+---
+import { projects } from '../data/projects';
+import Scene from './Scene.astro';
+---
+
+<section id="projects" class="wrap projects" aria-labelledby="projects-title">
+  <p class="label">Sequence 02 — The assembly</p>
+  <h2 id="projects-title">Projects</h2>
+  <ol>
+    {
+      projects.map((project) => (
+        <li>
+          <Scene project={project} />
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .projects {
+    padding-block: 40px 80px;
+  }
+
+  h2 {
+    margin-top: 6px;
+    color: var(--lamp);
+    font-size: clamp(56px, 10vw, 88px);
+    line-height: 1;
+  }
+
+  ol {
+    display: grid;
+    gap: 32px;
+    max-width: 720px;
+    margin-top: 32px;
+  }
+</style>

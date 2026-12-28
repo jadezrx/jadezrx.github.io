@@ -1,0 +1,27 @@
+{
+  "name": "portfolio",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.2",
+    "@fontsource/caveat": "^6.0.1",
+    "@fontsource/courier-prime": "^6.0.0",
+    "@fontsource/inter": "^6.0.1",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.66.1",
+    "typescript": "^6.0.3"
+  }
+}

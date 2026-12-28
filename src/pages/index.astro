@@ -1,0 +1,45 @@
+---
+import About from '../components/About.astro';
+import Credits from '../components/Credits.astro';
+import Opening from '../components/Opening.astro';
+import Projects from '../components/Projects.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page
+  title="Jade Zhang · Data analyst"
+  description="Jade Zhang's portfolio, told as a night-time animated film: five data and AI projects, one landscape."
+>
+  <a class="skip" href="#content">Skip to main content</a>
+  <Opening />
+  <main id="content" tabindex="-1">
+    <About />
+    <Projects />
+  </main>
+  <Credits />
+</Page>
+
+<style>
+  .skip {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 1;
+    padding: 10px 16px;
+    background: var(--lamp);
+    color: var(--night);
+    font-weight: 500;
+  }
+
+  .skip:not(:focus) {
+    transform: translateY(-200%);
+  }
+
+  .skip:hover {
+    color: var(--night);
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

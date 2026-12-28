@@ -1,0 +1,114 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { number, piece, place, title, action, tools, links } = Astro.props.project;
+const address = `sc-${number}`;
+const shownLinks = [
+  { label: 'Live demo', href: links?.demo },
+  { label: 'Code', href: links?.code },
+].filter((link) => link.href);
+---
+
+<article id={address} aria-labelledby={`${address}-title`}>
+  <div class="slate">
+    <p class="number">SC {number} · {piece}</p>
+    <p class="place">{place}</p>
+  </div>
+  <h3 id={`${address}-title`}>{title}</h3>
+  <dl>
+    <dt>Action</dt>
+    <dd>{action}</dd>
+    <dt>Tools</dt>
+    <dd>{tools.join(' · ')}</dd>
+  </dl>
+  {
+    shownLinks.length > 0 && (
+      <ul class="links">
+        {shownLinks.map(({ label, href }) => (
+          <li>
+            <a href={href}>
+              {label}
+              <span class="visually-hidden">: {title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</article>
+
+<style>
+  article {
+    padding: clamp(20px, 4vw, 30px);
+    background: var(--sheet);
+    box-shadow: 0 14px 30px rgb(0 0 0 / 0.35);
+    scroll-margin-top: 24px;
+  }
+
+  .slate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+    font-family: var(--font-label);
+    font-size: 14px;
+  }
+
+  .number {
+    padding: 2px 8px;
+    border: 1.5px solid var(--moonlight);
+    font-weight: 700;
+  }
+
+  .place {
+    color: var(--haze);
+  }
+
+  h3 {
+    margin-block: 14px;
+    font-size: 26px;
+    line-height: 1.15;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 6px 12px;
+    color: var(--mist);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  dt {
+    color: var(--moonlight);
+    font-family: var(--font-label);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin-top: 10px;
+    font-family: var(--font-note);
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .links a {
+    display: inline-block;
+    padding-block: 4px;
+    color: var(--blue-pencil);
+    text-underline-offset: 4px;
+  }
+
+  .links a:hover {
+    color: var(--lamp);
+  }
+</style>

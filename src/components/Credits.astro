@@ -1,0 +1,43 @@
+<footer class="wrap">
+  <div class="roll">
+    <p class="label">Credits</p>
+    <p class="line">Directed, modelled and data-wrangled by Jade Zhang</p>
+    <ul>
+      <li><a href="https://www.linkedin.com/in/zhang-jade">LinkedIn</a></li>
+      <li><a href="https://github.com/jadezrx">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .roll {
+    padding-block: 56px 64px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .label {
+    letter-spacing: 0.2em;
+  }
+
+  .line {
+    margin-block: 6px 12px;
+    font-family: var(--font-title);
+    font-size: clamp(26px, 4vw, 34px);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  ul {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 10px;
+  }
+</style>
