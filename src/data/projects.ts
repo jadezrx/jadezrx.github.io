@@ -66,7 +66,7 @@ export const projects: Project[] = [
       did: "I compared Sentinel-2 images from June 28 and September 1 with NDCI, an index of chlorophyll, and masked the land so crops wouldn't count as algae.",
       found:
         "Chlorophyll rose over 1,693 km², 19% of the water analyzed, including a sharp rise across 350 km². The strongest signal is near Maumee Bay, which matches NOAA's bulletins.",
-      next: 'Average several dates instead of comparing two days, and calibrate the thresholds with chlorophyll measured in the water.',
+      next: 'Use several dates instead of two, so one cloudy or windy day matters less, and check my thresholds against real water samples.',
       credit: 'Contains modified Copernicus Sentinel data (2022)',
     },
   },
