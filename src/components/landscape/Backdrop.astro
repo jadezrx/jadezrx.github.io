@@ -1,0 +1,64 @@
+---
+import { seededRandom } from './seededRandom';
+
+// Drawn at build time from a fixed seed: every visitor gets the same sky.
+const random = seededRandom(7);
+const stars = Array.from({ length: 165 }, () => ({
+  x: Math.round(random() * 3840) - 1280,
+  y: Math.round(random() * 334),
+  r: 0.5 + Math.round(random() * 2) / 2,
+}));
+---
+
+<g fill="#f6ebd0">
+  {stars.map(({ x, y, r }) => <circle cx={x} cy={y} r={r} opacity="0.7" />)}
+</g>
+
+<g class="placed moon">
+  <circle cx="766" cy="143" r="175" fill="url(#moonlight)"></circle>
+  <circle cx="766" cy="143" r="75" fill="#f6ebd0"></circle>
+  <g fill="#e8dbbb">
+    <circle cx="736" cy="121" r="13"></circle>
+    <circle cx="786" cy="155" r="9"></circle>
+    <circle cx="759" cy="178" r="6"></circle>
+  </g>
+</g>
+
+<g class="placed satellite">
+  <path d="M0 2h22v9H0zM42 2h22v9H42z" fill="#8fb8e8"></path>
+  <path d="M22 6.5h20" stroke="#8fb8e8" stroke-width="2"></path>
+  <rect x="25" width="14" height="13" rx="3" fill="#f6ebd0"></rect>
+</g>
+
+<!-- Drawn 2 units past each side so that the mirrored copies join without a gap. -->
+<g id="hills">
+  <path
+    d="M-2 470H0L70 420 120 446 190 392 260 440 330 404 400 452 470 418 560 462 640 400 700 436 780 372 860 430 930 396 1010 446 1090 384 1170 438 1230 410 1280 432h2V760H-2z"
+    fill="#4a3f6b"></path>
+  <path
+    d="M190 392l-18 14 12-2 12 6 10-8zM780 372l-20 16 14-2 12 7 12-8zM1090 384l-18 14 14-2 12 6 10-7z"
+    fill="#e3daec"
+    opacity="0.85"></path>
+  <path
+    d="M-2 500H0L110 452 200 488 300 446 420 494 540 460 660 498 760 456 880 492 990 450 1100 488 1200 458 1280 476h2V760H-2z"
+    fill="#352f57"></path>
+  <path d="M-2 560H0C200 500 400 556 600 522S980 488 1280 536h2V760H-2z" fill="#26463f"></path>
+  <path d="M380 717L640 610C840 528 1040 528 1280 575h2V760H380z" fill="#2f5243"></path>
+  <path
+    d="M60 560l14-40 14 40zM84 566l12-34 12 34zM1180 572l16-46 16 46zM1210 578l12-34 12 34zM960 560l12-36 12 36z"
+    fill="#1c3530"></path>
+  <path d="M-2 700H0C200 672 500 720 760 690S1100 662 1280 700h2V760H-2z" fill="#1c2c26"></path>
+</g>
+<use href="#hills" transform="scale(-1 1)"></use>
+<use href="#hills" transform="translate(2560) scale(-1 1)"></use>
+
+<style>
+  .moon {
+    --compact: translate(301px, 270px) scale(0.42);
+  }
+
+  .satellite {
+    --wide: translate(655px, 318px) rotate(-8deg);
+    --compact: translate(560px, 412px) rotate(-8deg) scale(0.6);
+  }
+</style>

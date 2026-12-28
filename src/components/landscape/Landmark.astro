@@ -1,0 +1,98 @@
+---
+/** One link of the Landscape: a drawing (the slot) and its blue-pencil annotation. */
+interface Layout {
+  /** CSS transform of the drawing, which keeps the mockup's coordinates. */
+  drawing?: string;
+  /** Baseline start of the annotation. */
+  annotationAt: [x: number, y: number];
+  /** Area that answers to a pointer: left, top, width, height. */
+  reach: [x: number, y: number, width: number, height: number];
+}
+
+export interface Placement {
+  wide: Layout;
+  compact: Layout;
+}
+
+interface Props {
+  href: string;
+  name: string;
+  placement: Placement;
+  /** The annotation. The parts before and after are dropped in the compact layout. */
+  annotation: string;
+  before?: string;
+  after?: string;
+}
+
+const { href, name, placement, annotation, before, after } = Astro.props;
+const { wide, compact } = placement;
+
+const place = (transform: (layout: Layout) => string) =>
+  `--wide: ${transform(wide)}; --compact: ${transform(compact)}`;
+---
+
+<a href={href} aria-label={name}>
+  <rect
+    class="placed reach"
+    width="1"
+    height="1"
+    style={place(({ reach: [x, y, w, h] }) => `translate(${x}px, ${y}px) scale(${w}, ${h})`)}
+  ></rect>
+  <g class="placed drawing" style={place(({ drawing }) => drawing ?? 'none')}>
+    <slot />
+  </g>
+  <text class="placed" style={place(({ annotationAt: [x, y] }) => `translate(${x}px, ${y}px)`)}
+    >{before && <tspan class="detail">{before}</tspan>}<tspan>{annotation}</tspan>{
+      after && <tspan class="detail">{after}</tspan>
+    }</text
+  >
+</a>
+
+<style>
+  a {
+    --lit: brightness(1.15) drop-shadow(0 0 8px rgb(245 196 81 / 0.8));
+  }
+
+  .reach {
+    fill: transparent;
+  }
+
+  text {
+    fill: var(--blue-pencil);
+    font-family: var(--font-note);
+    font-size: 22px;
+    font-weight: 700;
+    white-space: pre;
+  }
+
+  a:focus-visible .drawing {
+    filter: var(--lit);
+  }
+
+  a:focus-visible text {
+    fill: var(--lamp);
+  }
+
+  /* Not on touch screens, where hover would stay on after a tap. */
+  @media (hover: hover) {
+    a:hover .drawing {
+      filter: var(--lit);
+    }
+
+    a:hover text {
+      fill: var(--lamp);
+    }
+  }
+
+  @media (960px <= width < 1120px) {
+    text {
+      font-size: 25px;
+    }
+  }
+
+  @media (width < 960px) {
+    .detail {
+      display: none;
+    }
+  }
+</style>

@@ -1,7 +1,10 @@
+/** Each Piece needs its drawing in the Landscape. */
+export type Piece = 'the lake' | 'the field' | 'the lanterns' | 'the stars' | 'the house';
+
 export interface Project {
   /** Two digits. Also gives the Scene its address: "01" is at #sc-01. */
   number: string;
-  piece: string;
+  piece: Piece;
   place: string;
   title: string;
   action: string;

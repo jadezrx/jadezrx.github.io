@@ -1,3 +1,7 @@
+---
+import Landscape from './Landscape.astro';
+---
+
 <header id="top" class="opening">
   <nav class="wrap menu" aria-label="Main">
     <a class="name" href="#top">Jade Zhang</a>
@@ -13,13 +17,31 @@
       Data analyst. Every piece of this scene is a project. Pick one, or scroll.
     </p>
   </div>
+  <Landscape />
 </header>
 
 <style>
   .opening {
-    min-height: min(760px, 100svh);
-    padding-bottom: 80px;
-    background: linear-gradient(180deg, #121836 0%, #231f4a 48%, #42305a 78%, #6a4256 100%);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    /* The whole mockup frame, smaller in a narrow or short window so that every Piece stays in sight. */
+    height: clamp(560px, 100svh, min(760px, 59.375vw));
+    background: linear-gradient(180deg, #121836 0%, #231f4a 42%, #42305a 68%, #6a4256 86%);
+  }
+
+  /* The text sits on the sky but lets the pointer reach the Pieces around it. */
+  .menu,
+  .title {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .menu a,
+  .title > * {
+    width: fit-content;
+    pointer-events: auto;
   }
 
   .menu {
@@ -61,7 +83,7 @@
   }
 
   h1 {
-    font-size: clamp(60px, 11vw, 104px);
+    font-size: clamp(60px, 11vw, 88px);
     line-height: 0.95;
     letter-spacing: -0.02em;
   }
@@ -71,5 +93,21 @@
     margin-top: 18px;
     color: var(--mist);
     font-size: 18px;
+  }
+
+  @media (width >= 960px) {
+    h1 {
+      font-size: min(8.125vw, 104px);
+    }
+  }
+
+  @media (width < 960px) {
+    .opening {
+      /* One unit of the Landscape's compact frame, which is 390 units wide. */
+      --unit: min(100vw / 390, 1.3px);
+      height: auto;
+      min-height: min(760px, 100svh);
+      padding-bottom: calc(474 * var(--unit));
+    }
   }
 </style>

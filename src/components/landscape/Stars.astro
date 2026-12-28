@@ -1,0 +1,19 @@
+---
+// The brightest stars, gathered around their annotation. The rest of the sky is in the Backdrop.
+const stars = [
+  [450, 28, 2],
+  [474, 92, 1.5],
+  [497, 24, 1.5],
+  [521, 101, 2.5],
+  [548, 16, 2.5],
+  [571, 86, 1.5],
+  [598, 34, 2],
+  [612, 98, 2],
+  [634, 60, 1.5],
+  [655, 22, 2.5],
+];
+---
+
+<g fill="#f6ebd0">
+  {stars.map(([cx, cy, r]) => <circle {...{ cx, cy, r }} />)}
+</g>
