@@ -4,7 +4,7 @@ import Landscape from './Landscape.astro';
 
 <header id="top" class="opening">
   <nav class="wrap menu" aria-label="Main">
-    <a class="name" href="#top">Jade Zhang</a>
+    <a class="name" href="#top" aria-label="JZ, Jade Zhang: back to top">JZ</a>
     <ul>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#about">About</a></li>
@@ -67,6 +67,7 @@ import Landscape from './Landscape.astro';
   }
 
   .name {
+    min-width: 44px;
     font-family: var(--font-title);
     font-size: 24px;
     font-weight: 700;

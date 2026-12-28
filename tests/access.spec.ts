@@ -60,7 +60,7 @@ test.describe('with scripts blocked', () => {
     const links = page.getByRole('link');
     await expect(links).toHaveText([
       'Skip to main content',
-      'Jade Zhang',
+      'JZ',
       'Projects',
       'About',
       'SC 01 · the lake',

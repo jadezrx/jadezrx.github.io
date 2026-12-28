@@ -9,10 +9,10 @@ test('a visitor sees the name and the opening sentence on arrival', async ({ pag
   ).toBeInViewport();
 });
 
-test('the menu offers only Projects and About, and the name returns to the top', async ({ page }) => {
+test('the menu offers only Projects and About, and the initials return to the top', async ({ page }) => {
   await page.goto('/');
   const menu = page.getByRole('navigation');
-  await expect(menu.getByRole('link')).toHaveText(['Jade Zhang', 'Projects', 'About']);
+  await expect(menu.getByRole('link')).toHaveText(['JZ', 'Projects', 'About']);
 
   await menu.getByRole('link', { name: 'Projects' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Projects' })).toBeInViewport();
