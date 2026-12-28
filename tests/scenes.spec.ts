@@ -50,7 +50,7 @@ const scenes = [
     drawing: 'A film strip crossing the starry sky, its stars turning from flat to 3D',
     title: '130 years of animated films',
     action:
-      'Explored 15,456 films to show how animation boomed, and how 3D overtook 2D in about a decade.',
+      'Explored 20,991 films to show how animation boomed, and how 3D overtook 2D in about a decade.',
     tools: 'Python · pandas · seaborn',
     links: { Code: 'https://github.com/jadezrx/animation-movies-data-viz' },
   },

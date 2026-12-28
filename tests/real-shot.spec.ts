@@ -1,24 +1,88 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const lakeErie = 'Spotting algae blooms from space';
-const opener = (page: Page) =>
-  page.getByRole('article', { name: lakeErie }).getByRole('button', { name: 'See the real shot' });
-const realShot = (page: Page) => page.getByRole('dialog', { name: lakeErie });
+const opener = (page: Page, title = lakeErie) =>
+  page.getByRole('article', { name: title }).getByRole('button', { name: 'See the real shot' });
+const realShot = (page: Page, title = lakeErie) => page.getByRole('dialog', { name: title });
 
-async function open(page: Page) {
+async function open(page: Page, title = lakeErie) {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  await opener(page).click();
-  await expect(realShot(page)).toBeVisible();
+  await opener(page, title).click();
+  await expect(realShot(page, title)).toBeVisible();
 }
 
-test('only a Scene with a Real Shot shows the button', async ({ page }) => {
-  await page.goto('/');
-  const button = { name: 'See the real shot' };
-  await expect(page.getByRole('article', { name: lakeErie }).getByRole('button', button)).toBeVisible();
-  // The four other Real Shots are still to come.
-  await expect(page.getByRole('button', button)).toHaveCount(1);
-});
+const before = /^Satellite view of western Lake Erie on June 28, 2022/;
+const during = /^The same view on September 1, 2022/;
+const result = /^Map of the change/;
+const image = (page: Page, name: RegExp) => realShot(page).getByRole('img', { name });
+
+/** Downloaded and drawn, not only present. */
+const expectDrawn = (picture: Locator) =>
+  expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+
+// Written out on purpose, not imported from the site's own data: figures come from the project repositories.
+const realShots = [
+  {
+    title: lakeErie,
+    images: [before, during, result],
+    findings: ['1,693 km²', '19%', '350 km²'],
+    links: [],
+  },
+  {
+    title: 'Forecasting a year of liquor sales',
+    images: [/^Line chart of monthly sales/, /^Bar chart of the monthly forecast errors/],
+    findings: ['1.8%', '0.01%', 'ARIMA added nothing'],
+    links: [],
+  },
+  {
+    title: 'Finding the right tag for every question',
+    images: [/^The app in use/],
+    findings: ['17,509', '63%', '83%'],
+    links: ['Live demo', 'Code'],
+  },
+  {
+    title: '130 years of animated films',
+    images: [/^Area chart of animated films/, /^Bar chart of animated films/],
+    findings: ['1,000', '5,000'],
+    links: ['Code'],
+  },
+  {
+    title: 'A home for everything I watch and read',
+    images: [/^The Library page/, /^The Home page/, /^The page of one series/],
+    findings: ['all five types'],
+    links: [],
+  },
+];
+
+for (const { title, images, findings, links } of realShots) {
+  test(`the Real Shot of "${title}" shows its results, its account and its links`, async ({ page }) => {
+    await open(page, title);
+    const view = realShot(page, title);
+
+    const next = view.getByRole('button', { name: 'Next image' });
+    await expect(next).toHaveCount(images.length > 1 ? 1 : 0);
+    for (const [step, name] of images.entries()) {
+      if (step > 0) await next.click();
+      await expect(view.getByRole('img')).toHaveCount(1);
+      await expectDrawn(view.getByRole('img', { name }));
+    }
+
+    const answers = view.getByRole('definition');
+    await expect(answers).toHaveCount(4);
+    for (const finding of findings) await expect(answers.nth(2)).toContainText(finding);
+    const words = (await answers.allTextContents()).join(' ').trim().split(/\s+/);
+    expect(words.length).toBeLessThanOrEqual(100);
+
+    await expect(view.getByRole('link')).toHaveCount(links.length);
+    for (const name of links) {
+      const link = view.getByRole('link', { name });
+      await link.scrollIntoViewIfNeeded();
+      // Scrolling lands on whole pixels, so the edge can miss by a fraction of one.
+      await expect(link).toBeInViewport({ ratio: 0.99 });
+    }
+  });
+}
 
 test('it fills about 80% of a computer screen, and all of a phone', async ({ page, isMobile }) => {
   await open(page);
@@ -29,7 +93,7 @@ test('it fills about 80% of a computer screen, and all of a phone', async ({ pag
   expect(box.height / screen.height).toBeCloseTo(share, 1);
 });
 
-test('its text answers the four questions in at most 100 words', async ({ page }) => {
+test('its text answers the four questions in order', async ({ page }) => {
   await open(page);
   await expect(realShot(page).getByRole('term')).toHaveText([
     'The question',
@@ -37,12 +101,6 @@ test('its text answers the four questions in at most 100 words', async ({ page }
     'What I found',
     "What I'd do next",
   ]);
-  const answers = realShot(page).getByRole('definition');
-  await expect(answers).toHaveCount(4);
-  await expect(answers.nth(2)).toContainText('1,693 km²');
-  const words = (await answers.allTextContents()).join(' ').trim().split(/\s+/);
-  expect(words.length).toBeLessThanOrEqual(100);
-  await expect(realShot(page).getByRole('link')).toHaveCount(0);
 });
 
 test('its images are downloaded only once it is open', async ({ page }) => {
@@ -59,22 +117,13 @@ test('its images are downloaded only once it is open', async ({ page }) => {
   await expect.poll(() => images.length).toBe(1);
 });
 
-const before = /^Satellite view of western Lake Erie on June 28, 2022/;
-const during = /^The same view on September 1, 2022/;
-const result = /^Map of the change/;
-const image = (page: Page, name: RegExp) => realShot(page).getByRole('img', { name });
-
-/** Downloaded and drawn, not only present. */
-const drawn = (page: Page, name: RegExp) =>
-  expect.poll(() => image(page, name).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-
 test('buttons move between the lake before, during and the result', async ({ page }) => {
   await open(page);
   const next = realShot(page).getByRole('button', { name: 'Next image' });
   for (const [step, name] of [before, during, result].entries()) {
     if (step > 0) await next.click();
     await expect(realShot(page).getByRole('img')).toHaveCount(1);
-    await drawn(page, name);
+    await expectDrawn(image(page, name));
     await expect(realShot(page).getByText(`${step + 1} / 3`)).toBeVisible();
   }
   await next.click();
