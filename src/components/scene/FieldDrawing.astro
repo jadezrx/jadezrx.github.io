@@ -1,0 +1,106 @@
+---
+// One plant per month. The heights suggest the seasons, they are not the project's figures.
+const months = [
+  { height: 40, colour: '#7f9c92' },
+  { height: 36, colour: '#7f9c92' },
+  { height: 46, colour: '#79a96a' },
+  { height: 50, colour: '#79a96a' },
+  { height: 60, colour: '#79a96a' },
+  { height: 62, colour: '#5e8c5a' },
+  { height: 66, colour: '#5e8c5a' },
+  { height: 64, colour: '#5e8c5a' },
+  { height: 60, colour: '#b99a4b' },
+  { height: 66, colour: '#b99a4b' },
+  { height: 74, colour: '#b99a4b' },
+  { height: 112, colour: '#f5c451' },
+];
+const ground = 194;
+
+const plants = months.map(({ height, colour }, month) => ({
+  height,
+  colour,
+  x: 50 + month * 40,
+  // Vines between the barley. December, the peak, is barley.
+  isVine: month % 2 === 0,
+  // A vine is bare in January and carries grapes in July and September.
+  hasLeaves: month > 0,
+  hasGrapes: month === 6 || month === 8,
+}));
+
+const grains = (height: number) =>
+  Array.from({ length: 3 + Math.round(height / 28) }, (_, row) => -height + row * 8);
+const leaves = (height: number) =>
+  Array.from({ length: Math.floor((height - 8) / 14) }, (_, row) => ({
+    y: -height + 6 + row * 14,
+    side: row % 2 ? 1 : -1,
+  }));
+const grapes = [
+  [-5, 0],
+  [0, 0],
+  [5, 0],
+  [-2.5, 5],
+  [2.5, 5],
+  [0, 10],
+];
+---
+
+<path d="M0 194Q270 184 540 194V230H0z" fill="#1c2c26"></path>
+{
+  plants.map(({ x, height, colour, isVine, hasLeaves, hasGrapes }) => (
+    <g transform={`translate(${x} ${ground})`} fill={colour}>
+      {isVine ? (
+        <>
+          <path d={`M0 0V${-height}`} stroke="#7e5a46" stroke-width="3" stroke-linecap="round" />
+          {hasLeaves && leaves(height).map(({ y, side }) => (
+            <path d="M0 0C4-10 14-9 17-3 13 5 5 6 0 0z" transform={`translate(0 ${y}) scale(${side} 1)`} />
+          ))}
+          {hasGrapes && (
+            <g fill="#a58bd0" transform={`translate(7 ${-height * 0.55})`}>
+              {grapes.map(([cx, cy]) => (
+                <circle {...{ cx, cy }} r="3" />
+              ))}
+            </g>
+          )}
+        </>
+      ) : (
+        <>
+          <path
+            d={`M0 0V${-height}M0 ${-height}l-7-16M0 ${-height}v-18M0 ${-height}l7-16`}
+            fill="none"
+            stroke={colour}
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <path d="M0-6q14-4 17-20-15 4-17 20" />
+          {grains(height).map((y) => (
+            <>
+              <ellipse cx="-4" cy={y} rx="3" ry="6" transform={`rotate(-28 -4 ${y})`} />
+              <ellipse cx="4" cy={y} rx="3" ry="6" transform={`rotate(28 4 ${y})`} />
+            </>
+          ))}
+        </>
+      )}
+    </g>
+  ))
+}
+<g class="months">
+  <text x="50" y="219">Jan</text>
+  <text x="490" y="219">Dec</text>
+</g>
+
+<style>
+  .months {
+    fill: var(--blue-pencil);
+    font-family: var(--font-note);
+    font-size: 22px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  /* The drawing shrinks with the screen, so its lettering is drawn larger. */
+  @media (width < 640px) {
+    .months {
+      font-size: 32px;
+    }
+  }
+</style>

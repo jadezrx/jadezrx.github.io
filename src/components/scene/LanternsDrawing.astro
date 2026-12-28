@@ -1,0 +1,82 @@
+---
+// Two questions still looking for their label, then three that found it.
+const lanterns = [
+  { x: 60, y: 150, size: 0.8 },
+  { x: 150, y: 92, size: 0.9 },
+  { x: 258, y: 104, size: 1, label: 'sql' },
+  { x: 366, y: 68, size: 1.1, label: 'python' },
+  { x: 478, y: 98, size: 1, label: 'docker' },
+];
+---
+
+<defs>
+  <radialGradient id="question-glow">
+    <stop offset="0.25" stop-color="#f5c451" stop-opacity="0.42"></stop>
+    <stop offset="0.6" stop-color="#f5c451" stop-opacity="0.12"></stop>
+    <stop offset="1" stop-color="#f5c451" stop-opacity="0"></stop>
+  </radialGradient>
+</defs>
+
+<path
+  d="M84 162C120 196 186 196 220 167M150 128C156 150 188 162 220 154"
+  fill="none"
+  stroke="#a9c4ff"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-dasharray="5 7"></path>
+{
+  lanterns.map(({ x, y, size, label }) => (
+    <g transform={`translate(${x} ${y})`}>
+      <g transform={`scale(${size})`}>
+        {label && <circle r="56" fill="url(#question-glow)" />}
+        <rect x="-19" y="-25" width="38" height="50" rx="13" fill={label ? '#f5c451' : '#b08f4e'} />
+        <path d="M-10-26h20M-10 26h20" stroke="#7e5a46" stroke-width="4" stroke-linecap="round" />
+        <text class="question" y="10">
+          ?
+        </text>
+      </g>
+      {label && (
+        <g transform={`translate(0 ${26 * size})`}>
+          <path d="M0 0v18" stroke="#f4eedf" stroke-width="1.5" />
+          <g transform="translate(0 16)">
+            <g class="tag">
+              <rect
+                x={-label.length * 5 - 9}
+                width={label.length * 10 + 18}
+                height="24"
+                rx="4"
+                fill="#f4eedf"
+              />
+              <text y="17">{label}</text>
+            </g>
+          </g>
+        </g>
+      )}
+    </g>
+  ))
+}
+
+<style>
+  text {
+    fill: #2a1e1a;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .question {
+    font-family: var(--font-title);
+    font-size: 30px;
+  }
+
+  .tag {
+    font-family: var(--font-label);
+    font-size: 16px;
+  }
+
+  /* The drawing shrinks with the screen, so its labels are drawn larger. */
+  @media (width < 640px) {
+    .tag {
+      transform: scale(1.35);
+    }
+  }
+</style>
