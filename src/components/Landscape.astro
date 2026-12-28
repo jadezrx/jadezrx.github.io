@@ -36,11 +36,11 @@ const pieces: Record<Piece, { Drawing: typeof Lake; placement: Placement }> = {
   'the lanterns': {
     Drawing: Lanterns,
     placement: {
-      wide: { annotationAt: [921, 134], reach: [880, 110, 345, 275] },
+      wide: { annotationAt: [921, 134], reach: [880, 110, 356, 286] },
       compact: {
         drawing: 'translate(184px, 230px) scale(0.53)',
         annotationAt: [668, 322],
-        reach: [656, 302, 176, 134],
+        reach: [650, 288, 190, 152],
       },
     },
   },
@@ -130,6 +130,25 @@ const character: Placement = {
   </Landmark>
 </svg>
 
+<script>
+  import { loopsAllowed, motionAllowed, onMotionChange } from '../scripts/motion';
+
+  const landscape = document.querySelector<SVGElement>('.landscape')!;
+  let onScreen = true;
+
+  function update() {
+    if (motionAllowed()) landscape.dataset.loops = onScreen && loopsAllowed() ? 'running' : 'paused';
+    else delete landscape.dataset.loops;
+  }
+
+  onMotionChange(update);
+  // Watches the Opening, because the Landscape's drawings overflow its own frame.
+  new IntersectionObserver((entries) => {
+    onScreen = entries.at(-1)!.isIntersecting;
+    update();
+  }).observe(landscape.parentElement!);
+</script>
+
 <style>
   .landscape {
     position: absolute;
@@ -145,9 +164,34 @@ const character: Placement = {
     transform: var(--wide, none);
   }
 
+  /* Each drawing names its loop in --loop and its head start in --delay. Without a script or with reduced motion, none runs. */
+  .landscape[data-loops] :global(.loop) {
+    animation: var(--loop) var(--delay, 0s) infinite;
+  }
+
+  .landscape[data-loops='paused'] :global(.loop) {
+    animation-play-state: paused;
+  }
+
+  .landscape :global(.twinkle) {
+    --loop: twinkle 3s steps(6);
+  }
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+
+    50% {
+      opacity: 1;
+    }
+  }
+
   @media (width < 960px) {
     .landscape {
-      /* --unit comes from the Opening, which reserves the matching height under its text. */
+      bottom: var(--button-strip);
+      /* --unit and --button-strip come from the Opening, which reserves the matching height under its text. */
       width: calc(1280 * var(--unit));
       height: calc(760 * var(--unit));
     }

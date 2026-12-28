@@ -15,5 +15,9 @@ const stars = [
 ---
 
 <g fill="#f6ebd0">
-  {stars.map(([cx, cy, r]) => <circle {...{ cx, cy, r }} />)}
+  {
+    stars.map(([cx, cy, r], i) => (
+      <circle class="loop twinkle" {...{ cx, cy, r }} style={`--delay: ${-0.7 * i}s`} />
+    ))
+  }
 </g>

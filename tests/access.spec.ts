@@ -76,5 +76,6 @@ test.describe('with scripts blocked', () => {
       'GitHub',
     ]);
     for (const link of await links.all()) await expect(link).toBeVisible();
+    await expect(page.getByRole('button')).toHaveCount(0);
   });
 });

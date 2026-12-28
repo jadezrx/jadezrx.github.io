@@ -1,0 +1,81 @@
+---
+// Hidden until the script runs: without it, or with reduced motion, there is nothing to pause.
+---
+
+<button type="button" aria-pressed="false" hidden>
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <rect x="1" y="1" width="14" height="14" rx="3"></rect>
+    <path d="M4.5 8.5l2.5 2.5 4.5-6"></path>
+  </svg>
+  Pause animations
+</button>
+
+<script>
+  import { loopsAllowed, motionAllowed, onMotionChange, togglePause } from '../scripts/motion';
+
+  const button = document.querySelector<HTMLButtonElement>('button[aria-pressed]')!;
+
+  button.addEventListener('click', togglePause);
+  onMotionChange(() => {
+    button.hidden = !motionAllowed();
+    button.setAttribute('aria-pressed', String(!loopsAllowed()));
+  });
+</script>
+
+<style>
+  button {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    background: none;
+    color: var(--mist);
+    font: 500 14px/1 var(--font-text);
+    white-space: nowrap;
+    cursor: pointer;
+    transform: translateX(-50%);
+  }
+
+  button[hidden] {
+    display: none;
+  }
+
+  button:focus-visible {
+    outline-offset: -4px;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+  }
+
+  path {
+    visibility: hidden;
+    stroke: var(--night);
+    stroke-width: 2.5;
+  }
+
+  [aria-pressed='true'] {
+    color: var(--lamp);
+  }
+
+  [aria-pressed='true'] rect {
+    fill: currentcolor;
+  }
+
+  [aria-pressed='true'] path {
+    visibility: visible;
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      color: var(--lamp);
+    }
+  }
+</style>

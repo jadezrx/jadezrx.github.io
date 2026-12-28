@@ -15,12 +15,14 @@ import CharacterHead from '../CharacterHead.astro';
 ></rect>
 <rect x="884" y="692" width="54" height="9" rx="4" fill="#7e5a46" transform="rotate(14 910 696)"
 ></rect>
-<path d="M910 694C888 680 896 656 906 640 908 656 920 660 918 646 934 664 934 684 910 694z" fill="#e4572e"
-></path>
-<path d="M910 694C896 684 900 668 908 656 910 668 918 670 917 662 926 674 924 688 910 694z" fill="#f29e4c"
-></path>
-<path d="M910 694C903 688 905 680 909 672 912 680 916 682 915 678 918 686 916 692 910 694z" fill="#f5c451"
-></path>
+<g class="loop flame">
+  <path d="M910 694C888 680 896 656 906 640 908 656 920 660 918 646 934 664 934 684 910 694z" fill="#e4572e"
+  ></path>
+  <path d="M910 694C896 684 900 668 908 656 910 668 918 670 917 662 926 674 924 688 910 694z" fill="#f29e4c"
+  ></path>
+  <path d="M910 694C903 688 905 680 909 672 912 680 916 682 915 678 918 686 916 692 910 694z" fill="#f5c451"
+  ></path>
+</g>
 
 <g transform="translate(992 640)">
   <ellipse cx="2" cy="62" rx="30" ry="6" fill="#0a0618" opacity="0.35"></ellipse>
@@ -46,6 +48,18 @@ import CharacterHead from '../CharacterHead.astro';
 </g>
 
 <style>
+  .flame {
+    --loop: flicker 0.5s steps(2);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  @keyframes flicker {
+    50% {
+      transform: scaleY(1.12) skewX(-3deg);
+    }
+  }
+
   @media (width < 960px) {
     .second-note {
       display: none;

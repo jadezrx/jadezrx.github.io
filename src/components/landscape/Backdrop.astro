@@ -8,10 +8,24 @@ const stars = Array.from({ length: 165 }, () => ({
   y: Math.round(random() * 334),
   r: 0.5 + Math.round(random() * 2) / 2,
 }));
+// Stars twinkle in groups, which costs the browser far less than 165 separate animations.
+const groups = 10;
+const twinkles = Array.from({ length: groups }, (_, group) => ({
+  delay: -0.3 * group,
+  stars: stars.filter((_, i) => i % groups === group),
+}));
 ---
 
 <g fill="#f6ebd0">
-  {stars.map(({ x, y, r }) => <circle cx={x} cy={y} r={r} opacity="0.7" />)}
+  {
+    twinkles.map(({ delay, stars }) => (
+      <g class="loop twinkle" opacity="0.7" style={`--delay: ${delay}s`}>
+        {stars.map(({ x, y, r }) => (
+          <circle cx={x} cy={y} r={r} />
+        ))}
+      </g>
+    ))
+  }
 </g>
 
 <g class="placed moon">
@@ -24,10 +38,13 @@ const stars = Array.from({ length: 165 }, () => ({
   </g>
 </g>
 
-<g class="placed satellite">
-  <path d="M0 2h22v9H0zM42 2h22v9H42z" fill="#8fb8e8"></path>
-  <path d="M22 6.5h20" stroke="#8fb8e8" stroke-width="2"></path>
-  <rect x="25" width="14" height="13" rx="3" fill="#f6ebd0"></rect>
+<!-- Its path climbs from behind the mountains, under the opening text. -->
+<g class="placed orbit">
+  <g class="loop satellite" data-testid="satellite">
+    <path d="M0 2h22v9H0zM42 2h22v9H42z" fill="#8fb8e8"></path>
+    <path d="M22 6.5h20" stroke="#8fb8e8" stroke-width="2"></path>
+    <rect x="25" width="14" height="13" rx="3" fill="#f6ebd0"></rect>
+  </g>
 </g>
 
 <!-- Drawn 2 units past each side so that the mirrored copies join without a gap. -->
@@ -47,7 +64,7 @@ const stars = Array.from({ length: 165 }, () => ({
   <path
     d="M60 560l14-40 14 40zM84 566l12-34 12 34zM1180 572l16-46 16 46zM1210 578l12-34 12 34zM960 560l12-36 12 36z"
     fill="#1c3530"></path>
-  <path d="M-2 700H0C200 672 500 720 760 690S1100 662 1280 700h2V760H-2z" fill="#1c2c26"></path>
+  <path d="M-2 700H0C200 672 500 720 760 690S1100 662 1280 700h2V760H-2z" fill="var(--foreground)"></path>
 </g>
 <use href="#hills" transform="scale(-1 1)"></use>
 <use href="#hills" transform="translate(2560) scale(-1 1)"></use>
@@ -57,8 +74,45 @@ const stars = Array.from({ length: 165 }, () => ({
     --compact: translate(301px, 270px) scale(0.42);
   }
 
+  .orbit {
+    --wide: translate(640px, 392px) rotate(-4deg);
+    --compact: translate(640px, 401px) rotate(-8deg);
+  }
+
   .satellite {
-    --wide: translate(655px, 318px) rotate(-8deg);
-    --compact: translate(560px, 412px) rotate(-8deg) scale(0.6);
+    /* From the middle of the Landscape to just past the edge of the window, whatever its size. */
+    --edge: calc(max(640px, 68vw) + 90px);
+    --size: 1;
+    --loop: cross 40s linear;
+    /* The delay starts the crossing near the resting place. */
+    --delay: -24s;
+    transform: translateX(210px) scale(var(--size));
+  }
+
+  @keyframes cross {
+    from {
+      transform: translateX(calc(-1 * var(--edge))) scale(var(--size));
+    }
+
+    to {
+      transform: translateX(var(--edge)) scale(var(--size));
+    }
+  }
+
+  /* In a small window the text reaches lower on the mountains: the satellite climbs later. */
+  @media (width < 1100px) or (height < 650px) {
+    .orbit {
+      --wide: translate(640px, 434px) rotate(-10deg);
+    }
+  }
+
+  @media (width < 960px) {
+    .satellite {
+      --edge: calc(max(195px, 38.5vw) + 45px);
+      --size: 0.6;
+      --loop: cross 20s linear;
+      --delay: -7s;
+      transform: translateX(-75px) scale(var(--size));
+    }
   }
 </style>
