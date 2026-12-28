@@ -1,3 +1,7 @@
+---
+import CharacterHead from '../CharacterHead.astro';
+---
+
 <ellipse cx="910" cy="690" rx="120" ry="60" fill="url(#firelight)" pointer-events="none"></ellipse>
 <g fill="#5b5468">
   <circle cx="878" cy="700" r="7"></circle>
@@ -28,25 +32,7 @@
   <circle cx="-31" cy="47" r="4.5" fill="#f2d3b5"></circle>
   <rect x="-14" y="13" width="28" height="8" rx="4" fill="#f5c451"></rect>
   <rect x="6" y="16" width="7" height="16" rx="3" fill="#f5c451"></rect>
-  <circle r="20" fill="#f2d3b5"></circle>
-  <path
-    d="M-20 2C-21-8-16-14-8-15H10C18-13 21-6 20 4L16 12 15-2H-15L-16 12z"
-    fill="#2a1e1a"></path>
-  <path d="M-21-6C-21-24 21-24 21-6z" fill="#d9544a"></path>
-  <rect x="-22" y="-9" width="44" height="8" rx="4" fill="#b8433b"></rect>
-  <circle cy="-27" r="6" fill="#f6ebd0"></circle>
-  <path
-    d="M-10 3q3.5-3.5 7 0M3 3q3.5-3.5 7 0"
-    fill="none"
-    stroke="#2a1e1a"
-    stroke-width="2"
-    stroke-linecap="round"></path>
-  <g fill="#f0a08c" opacity="0.8">
-    <circle cx="-11" cy="9" r="3.2"></circle>
-    <circle cx="11" cy="9" r="3.2"></circle>
-  </g>
-  <path d="M-2 11q2 2 4 0" fill="none" stroke="#2a1e1a" stroke-width="1.6" stroke-linecap="round"
-  ></path>
+  <CharacterHead />
 </g>
 
 <!-- Jade hums by the fire. In the compact layout, the second note would touch the house's annotation. -->

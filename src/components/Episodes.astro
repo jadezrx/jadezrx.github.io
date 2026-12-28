@@ -1,0 +1,136 @@
+---
+import { episodes } from '../data/episodes';
+---
+
+<div class="previously">
+  <h3 id="episodes-title">Previously on…</h3>
+  <ol aria-labelledby="episodes-title">
+    {
+      episodes.map(({ number, title, years, summary }) => (
+        <li class:list={{ next: !years }}>
+          <div class="card">
+            <p class="number">EP {number}</p>
+            <h4>{title}</h4>
+            {years && <p class="years">{years}</p>}
+            <p class="summary">{summary}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .previously {
+    margin-top: 64px;
+  }
+
+  h3 {
+    font-size: 32px;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  /* Stacked: the dashed line runs down the left. */
+  ol {
+    position: relative;
+    display: grid;
+    gap: 16px;
+    margin-top: 22px;
+  }
+
+  ol::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 6px;
+    border-left: 2px dashed var(--line);
+  }
+
+  li {
+    position: relative;
+    padding-left: 32px;
+  }
+
+  li::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--lamp);
+    border-radius: 50%;
+    background: var(--lamp);
+  }
+
+  .next::before {
+    background: var(--night);
+  }
+
+  .card {
+    padding: 16px 16px 18px;
+    border: 1.5px solid var(--sheet);
+    background: var(--sheet);
+  }
+
+  .next .card {
+    border: 1.5px dashed var(--lamp);
+    background: none;
+  }
+
+  .number,
+  .years {
+    color: var(--haze);
+    font-family: var(--font-label);
+    font-size: 13px;
+  }
+
+  .number {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  h4 {
+    margin-block: 6px;
+    font-size: 21px;
+    line-height: 1.15;
+  }
+
+  .next h4 {
+    color: var(--lamp);
+  }
+
+  .summary {
+    margin-top: 6px;
+    color: var(--mist);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Side by side once the longest title fits its column: the line runs across the top. */
+  @media (width >= 1120px) {
+    ol {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    ol::before {
+      inset: 6px 0 auto;
+      border-top: 2px dashed var(--line);
+      border-left: 0;
+    }
+
+    li {
+      padding: 28px 0 0;
+    }
+
+    li::before {
+      top: 0;
+    }
+
+    h4 {
+      font-size: clamp(18px, 1.65vw, 21px);
+    }
+  }
+</style>

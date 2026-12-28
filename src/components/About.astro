@@ -1,10 +1,27 @@
+---
+import Episodes from './Episodes.astro';
+import ModelSheet from './ModelSheet.astro';
+---
+
 <section id="about" class="wrap about" aria-labelledby="about-title">
   <p class="label">About</p>
-  <h2 id="about-title">Hi, I'm Jade.</h2>
-  <p class="introduction">
-    By day, I'm a data analyst who always asks why: why a price differs, why a model gets it wrong.
-    By night, I rewatch animated films and try out new AI tools.
-  </p>
+  <div class="meet">
+    <ModelSheet />
+    <div class="words">
+      <h2 id="about-title">Hi, I'm Jade.</h2>
+      <p class="introduction">
+        By day, I'm a data analyst who always asks why: why a price differs, why a model gets it
+        wrong. By night, I rewatch animated films and try out new AI tools.
+      </p>
+      <dl>
+        <dt>Name</dt>
+        <dd>Jade Zhang</dd>
+        <dt>Currently</dt>
+        <dd>Business Data Analyst apprentice @ Thales</dd>
+      </dl>
+    </div>
+  </div>
+  <Episodes />
 </section>
 
 <style>
@@ -12,8 +29,21 @@
     padding-block: 80px 72px;
   }
 
-  h2 {
+  .meet {
+    display: grid;
+    grid-template-columns: minmax(0, 720px);
+    gap: 40px;
     margin-top: 20px;
+  }
+
+  @media (width >= 1120px) {
+    .meet {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+      align-items: center;
+    }
+  }
+
+  h2 {
     font-size: clamp(40px, 7vw, 56px);
     line-height: 1;
   }
@@ -23,5 +53,29 @@
     margin-top: 16px;
     color: var(--mist);
     font-size: 18px;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 16px clamp(16px, 4vw, 48px);
+    margin-top: 28px;
+  }
+
+  dt {
+    color: var(--haze);
+    font-family: var(--font-label);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    font-family: var(--font-note);
+    font-size: clamp(28px, 4vw, 32px);
+    font-weight: 700;
+    line-height: 1.1;
   }
 </style>
