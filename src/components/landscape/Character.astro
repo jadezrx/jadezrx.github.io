@@ -48,3 +48,21 @@
   <path d="M-2 11q2 2 4 0" fill="none" stroke="#2a1e1a" stroke-width="1.6" stroke-linecap="round"
   ></path>
 </g>
+
+<!-- Jade hums by the fire. In the compact layout, the second note would touch the house's annotation. -->
+<g fill="#f6ebd0">
+  <circle cx="940" cy="630" r="4"></circle>
+  <path d="M943 630v-16l10-3v14" fill="none" stroke="#f6ebd0" stroke-width="2"></path>
+  <g class="second-note">
+    <circle cx="954" cy="600" r="4"></circle>
+    <path d="M957 600v-14l10-3v14" fill="none" stroke="#f6ebd0" stroke-width="2"></path>
+  </g>
+</g>
+
+<style>
+  @media (width < 960px) {
+    .second-note {
+      display: none;
+    }
+  }
+</style>
