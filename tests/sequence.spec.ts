@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { changedPixels } from './pixels';
+import { changedPixels, settle } from './pixels';
 
 const scenes = [
   { piece: 'the lake', address: 'sc-01', title: 'Spotting algae blooms from space' },
@@ -31,10 +31,6 @@ async function arrive(page: Page, address = '') {
   await page.goto(`/${address}`);
   await page.evaluate(() => document.fonts.ready);
 }
-
-/** Lets the browser show the effect of a scroll. */
-const settle = (page: Page) =>
-  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 /** The Scene stays fully in sight: checked again once the browser has settled. */
 async function expectInView(page: Page, index: number) {

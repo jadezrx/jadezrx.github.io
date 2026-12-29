@@ -4,6 +4,10 @@ import type { Page } from '@playwright/test';
 export const pencil = [169, 196, 255];
 export const ink = [244, 238, 223];
 
+/** Lets the browser show the effect of a scroll. */
+export const settle = (page: Page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
 /** The colours of a base64 PNG, pixel after pixel: red, green, blue and opacity. Runs in the browser. */
 const read = (page: Page, images: string[]) =>
   page.evaluateHandle(
