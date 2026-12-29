@@ -1,5 +1,6 @@
 ---
 import { projects, sceneAddress } from '../data/projects';
+import DrawnTitle from './DrawnTitle.astro';
 import Scene from './Scene.astro';
 ---
 
@@ -8,7 +9,7 @@ import Scene from './Scene.astro';
   <div class="stage">
     <header>
       <p class="label">Sequence 02 — The assembly</p>
-      <h2 id="projects-title">Projects</h2>
+      <h2 id="projects-title"><DrawnTitle text="Projects" /></h2>
     </header>
     <nav aria-label="Scenes assembled">
       <p aria-hidden="true">scene assembled:</p>
@@ -58,6 +59,9 @@ import Scene from './Scene.astro';
     color: var(--lamp);
     font-size: clamp(56px, 10vw, 88px);
     line-height: 1;
+    /* The ink outline, behind the colour because the letters of this typeface overlap. */
+    -webkit-text-stroke: 3px var(--moonlight);
+    paint-order: stroke fill;
   }
 
   /* Stays at the top while the list goes by, so that the labels are seen lighting up. */

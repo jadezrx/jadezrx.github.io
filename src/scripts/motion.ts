@@ -1,5 +1,6 @@
 /** The one place that decides whether motion is allowed. Every animation asks it.
-    Only the arrival drawing asks the device itself, in CSS: it starts before any script. */
+    Only what comes before the first paint asks the device itself: the arrival drawing, in CSS, and the hiding of
+    the titles still to be drawn, in DrawnTitle.astro. */
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const updates = new Set<() => void>();
 let paused = false;

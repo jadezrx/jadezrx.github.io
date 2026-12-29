@@ -1,9 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { drawn, holdDrawing, seekDrawing } from './drawing';
-import { changedPixels, pixelsOf } from './pixels';
+import { changedPixels, ink, pencil, pixelsOf } from './pixels';
 
-const pencil = [169, 196, 255];
-const ink = [244, 238, 223];
 const roof = [162, 75, 59];
 
 const house = (page: Page) => page.getByRole('link', { name: 'SC 05 · the house' });

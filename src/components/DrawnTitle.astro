@@ -1,0 +1,124 @@
+---
+/** The words of a section title, drawn once in blue pencil, ink and colour when they enter the screen.
+    Goes inside a heading on a night background. Without a script or with reduced motion, it is simply complete. */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<span class="drawn-title" data-text={text}>{text}</span>
+{/* Hides the title before its first paint, so that it never shows complete and then blank. */}
+<script is:inline>
+  {
+    const title = document.currentScript.previousElementSibling;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      title.dataset.drawing = 'blank';
+      // The script that draws it has run by then. If it could not, the title must not stay hidden.
+      document.addEventListener('DOMContentLoaded', () => {
+        if (title.dataset.drawing === 'blank') delete title.dataset.drawing;
+      });
+    }
+  }
+</script>
+
+<script>
+  import '../scripts/titles';
+</script>
+
+<style>
+  .drawn-title {
+    position: relative;
+    display: block;
+  }
+
+  /* "blank", then "waiting" to enter the screen, then "now", then nothing: complete. Paper has no screen to enter. */
+  @media screen {
+    [data-drawing='blank'],
+    [data-drawing='waiting'] {
+      color: transparent;
+      -webkit-text-stroke-color: transparent;
+    }
+
+    [data-drawing='now'] {
+      animation: colour 1.8s backwards;
+    }
+
+    /* Copies of the words, which screen readers skip thanks to their empty alternative. */
+    [data-drawing='now']::before,
+    [data-drawing='now']::after {
+      content: attr(data-text) / '';
+      position: absolute;
+      inset: 0;
+      /* The outline stays outside the letters, whose shapes overlap in this typeface. */
+      color: var(--night);
+      paint-order: stroke fill;
+      pointer-events: none;
+    }
+
+    [data-drawing='now']::before {
+      -webkit-text-stroke: 3px var(--blue-pencil);
+      transform: translate(4px, 3px) rotate(-1.5deg);
+      transform-origin: left;
+      animation: pencil 1.8s both;
+    }
+
+    [data-drawing='now']::after {
+      -webkit-text-stroke: 3px var(--moonlight);
+      animation: ink 1.8s both;
+    }
+  }
+
+  /* In steps, like a film drawn by hand. The margins of the clip leave room for the tails of the letters. */
+  @keyframes pencil {
+    0% {
+      clip-path: inset(-0.3em 100% -0.3em -0.1em);
+      animation-timing-function: steps(8);
+    }
+
+    25%,
+    55% {
+      clip-path: inset(-0.3em -0.1em);
+      opacity: 1;
+      animation-timing-function: steps(3);
+    }
+
+    65%,
+    100% {
+      clip-path: inset(-0.3em -0.1em);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ink {
+    0%,
+    30% {
+      clip-path: inset(-0.3em 100% -0.3em -0.1em);
+      animation-timing-function: steps(8);
+    }
+
+    55%,
+    65% {
+      clip-path: inset(-0.3em -0.1em);
+      opacity: 1;
+      animation-timing-function: steps(6);
+    }
+
+    88%,
+    100% {
+      clip-path: inset(-0.3em -0.1em);
+      opacity: 0;
+    }
+  }
+
+  /* Whole behind the ink copy, which fades to uncover it. */
+  @keyframes colour {
+    0%,
+    65% {
+      color: transparent;
+      -webkit-text-stroke-color: transparent;
+      animation-timing-function: step-start;
+    }
+  }
+</style>
