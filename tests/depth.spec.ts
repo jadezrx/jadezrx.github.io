@@ -54,8 +54,8 @@ test('mountains, hills and foreground shift at different speeds, with what stand
   expect(shift('hills')).toBeGreaterThan(4);
   expect(shift('house')).toBeCloseTo(shift('hills'), 0);
   expect(shift('lake')).toBeCloseTo(shift('hills'), 0);
-  expect(shift('mountains')).toBeGreaterThan(shift('hills') + 8);
-  expect(shift('mountains'), 'only slightly').toBeLessThan(60);
+  expect(shift('mountains')).toBeGreaterThan(shift('hills') + 40);
+  expect(shift('mountains'), 'without sinking out of sight').toBeLessThan(120);
 
   await scroll(page, 0);
   expect((await places(page)).mountains.top, 'back in place').toBeCloseTo(start.mountains.top, 0);

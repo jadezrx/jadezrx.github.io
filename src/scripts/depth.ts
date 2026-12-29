@@ -8,8 +8,8 @@ gsap.registerPlugin(ScrollTrigger);
 /** How far each layer sinks while the Opening leaves the screen, in the Landscape's units. The foreground follows
     the page. In the compact layout, the house's annotation must not come down onto the Character. */
 const depth = {
-  wide: { mountains: 80, hills: 32 },
-  compact: { mountains: 44, hills: 14 },
+  wide: { mountains: 180, hills: 56 },
+  compact: { mountains: 130, hills: 14 },
 };
 
 const landscape = document.querySelector<SVGElement>('.landscape')!;
