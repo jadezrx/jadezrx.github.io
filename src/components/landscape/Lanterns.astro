@@ -11,7 +11,7 @@ const lanterns = [
 {
   lanterns.map(({ x, y, width, height, delay }) => (
     <g class="loop lantern" style={`--delay: ${delay}s`}>
-      <circle cx={x + width / 2} cy={y + height / 2} r={height / 2 + 24} fill="url(#lamplight)" />
+      <circle class="unlined" cx={x + width / 2} cy={y + height / 2} r={height / 2 + 24} fill="url(#lamplight)" />
       <rect {...{ x, y, width, height }} rx={width * 0.36} ry={height * 0.34} fill="#f5c451" />
     </g>
   ))

@@ -1,4 +1,5 @@
-/** The one place that decides whether motion is allowed. Every animation asks it. */
+/** The one place that decides whether motion is allowed. Every animation asks it.
+    Only the arrival drawing asks the device itself, in CSS: it starts before any script. */
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const updates = new Set<() => void>();
 let paused = false;

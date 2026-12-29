@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { apart } from './apart';
-import { changedPixels } from './changedPixels';
+import { changedPixels } from './pixels';
+import { drawn } from './drawing';
 
 /** What moves, as a visitor sees it: each loop lives in one link of the Landscape, except the satellite. */
 const loops = {
@@ -30,6 +31,8 @@ const letTimePass = (page: Page) => page.waitForTimeout(800);
 async function expectMoving(page: Page) {
   // The flame has only three shapes: on a busy computer, seeing two of them can take a few looks.
   test.slow();
+  // The arrival drawing moves too, and would hide a loop that does not run.
+  await drawn(page);
   for (const [loop, find] of Object.entries(loops)) {
     const target = find(page);
     await target.scrollIntoViewIfNeeded();

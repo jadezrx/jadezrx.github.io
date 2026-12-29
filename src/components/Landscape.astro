@@ -7,12 +7,14 @@ import House from './landscape/House.astro';
 import Lake from './landscape/Lake.astro';
 import Landmark, { type Placement } from './landscape/Landmark.astro';
 import Lanterns from './landscape/Lanterns.astro';
+import Land from './landscape/Land.astro';
 import Stars from './landscape/Stars.astro';
 
 // Wide: the mockup's 1280 × 760 frame. Compact: the 390 units in its middle, from x = 445 to 835.
-const pieces: Record<Piece, { Drawing: typeof Lake; placement: Placement }> = {
+const pieces: Record<Piece, { Drawing: typeof Lake; placement: Placement; standsOn?: 'hills' }> = {
   'the lake': {
     Drawing: Lake,
+    standsOn: 'hills',
     placement: {
       wide: { annotationAt: [525, 624], reach: [520, 606, 145, 30] },
       compact: {
@@ -57,6 +59,7 @@ const pieces: Record<Piece, { Drawing: typeof Lake; placement: Placement }> = {
   },
   'the house': {
     Drawing: House,
+    standsOn: 'hills',
     placement: {
       wide: { annotationAt: [1028, 612], reach: [990, 395, 170, 227] },
       compact: {
@@ -106,17 +109,31 @@ const character: Placement = {
   {
     projects.map((project) => {
       const { number, piece, title } = project;
-      const { Drawing, placement } = pieces[piece];
+      const { Drawing, placement, standsOn } = pieces[piece];
       return (
-        <Landmark
-          href={`#${sceneAddress(project)}`}
-          name={`SC ${number} · ${piece}: ${title}`}
-          before={`SC ${number} · `}
-          annotation={piece}
-          placement={placement}
-        >
-          <Drawing />
-        </Landmark>
+        <>
+          <Landmark
+            href={`#${sceneAddress(project)}`}
+            name={`SC ${number} · ${piece}: ${title}`}
+            before={`SC ${number} · `}
+            annotation={piece}
+            placement={placement}
+            standsOn={standsOn}
+          >
+            <Drawing />
+          </Landmark>
+          {/* The far shore of the foreground hides the edge of the lake. */}
+          {piece === 'the lake' && (
+            <Land name="foreground">
+              {/* It goes on below the Landscape, behind the pause button. */}
+              <path
+                d="M-2 700H0C200 672 500 720 760 690S1100 662 1280 700h2V900H-2z"
+                fill="#1c2c26"
+                style="--line: 1286"
+              />
+            </Land>
+          )}
+        </>
       );
     })
   }
@@ -132,6 +149,7 @@ const character: Placement = {
 </svg>
 
 <script>
+  import '../scripts/depth';
   import { loopsAllowed, motionAllowed, onMotionChange } from '../scripts/motion';
 
   const landscape = document.querySelector<SVGElement>('.landscape')!;
@@ -140,7 +158,20 @@ const character: Placement = {
   function update() {
     if (motionAllowed()) landscape.dataset.loops = onScreen && loopsAllowed() ? 'running' : 'paused';
     else delete landscape.dataset.loops;
+    // Refusing movement completes the arrival drawing, which never starts again.
+    if (!loopsAllowed()) complete();
   }
+
+  function complete() {
+    landscape.dataset.drawn = '';
+  }
+
+  // Once drawn, it stays so: a browser replays the animations of what a wider window shows again.
+  // The loops never end, so what ends is the drawing.
+  const strokes = landscape
+    .getAnimations({ subtree: true })
+    .filter(({ effect }) => Number.isFinite(effect!.getComputedTiming().endTime));
+  Promise.allSettled(strokes.map(({ finished }) => finished)).then(complete);
 
   onMotionChange(update);
   // Watches the Opening, because the Landscape's drawings overflow its own frame.
@@ -186,6 +217,109 @@ const character: Placement = {
 
     50% {
       opacity: 1;
+    }
+  }
+
+  /* The arrival drawing. It starts with the first paint, before any script, and rests on the finished Landscape.
+     Like every motion, it needs the device's consent; the script above adds the pause button's. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .landscape:not([data-drawn]) {
+      /* The length of the longest line of a drawing: shorter ones are finished sooner. */
+      --line: 400;
+      --start: 0s;
+
+      :global(:is(path, rect, circle, ellipse):not(.reach, .unlined, .unlined *)) {
+        animation: 2.1s var(--start) backwards;
+        animation-name: draw, fill;
+      }
+
+      :global([stroke]:not(.unlined *)) {
+        animation-name: draw;
+      }
+
+      :global(.unlined) {
+        animation: appear 2.1s var(--start) backwards;
+      }
+
+      :global(.annotation) {
+        animation: write 0.5s 2.45s steps(10) backwards;
+      }
+
+      :global([data-depth='hills']) {
+        --start: 0.1s;
+      }
+
+      :global([data-depth='foreground']),
+      :global(.drawing) {
+        --start: 0.2s;
+      }
+    }
+  }
+
+  /* Blue pencil until 55%, ink until 75%, then colour. In steps, like a film drawn by hand. */
+  @keyframes draw {
+    0% {
+      stroke: var(--blue-pencil);
+      stroke-width: 1.5px;
+      stroke-dasharray: var(--line) 9999;
+      stroke-dashoffset: var(--line);
+      animation-timing-function: steps(12);
+    }
+
+    50%,
+    55% {
+      stroke: var(--blue-pencil);
+      stroke-width: 1.5px;
+      stroke-dashoffset: 0;
+      animation-timing-function: steps(4);
+    }
+
+    70%,
+    75% {
+      stroke: var(--moonlight);
+      stroke-width: 2px;
+      animation-timing-function: steps(6);
+    }
+
+    100% {
+      stroke-dasharray: var(--line) 9999;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* A shape has no line in the finished Landscape: its ink is gone before the browser drops the stroke, at 87.5%. */
+  @keyframes fill {
+    0%,
+    75% {
+      fill-opacity: 0;
+      stroke-opacity: 1;
+      animation-timing-function: steps(6);
+    }
+
+    87% {
+      stroke-opacity: 0;
+    }
+
+    100% {
+      stroke-opacity: 0;
+    }
+  }
+
+  @keyframes appear {
+    0%,
+    75% {
+      opacity: 0;
+      animation-timing-function: steps(6);
+    }
+  }
+
+  @keyframes write {
+    from {
+      clip-path: inset(-8px 100% -8px 0);
+    }
+
+    to {
+      clip-path: inset(-8px 0 -8px 0);
     }
   }
 

@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { apart } from './apart';
-import { changedPixels } from './changedPixels';
+import { changedPixels } from './pixels';
 
 const pieces = [
   { label: 'SC 01 · the lake', title: 'Spotting algae blooms from space' },

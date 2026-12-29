@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { changedPixels } from './changedPixels';
+import { changedPixels } from './pixels';
 
 const scenes = [
   { piece: 'the lake', address: 'sc-01', title: 'Spotting algae blooms from space' },

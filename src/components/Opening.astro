@@ -29,9 +29,7 @@ import PauseButton from './PauseButton.astro';
     overflow: hidden;
     /* The whole mockup frame, smaller in a narrow or short window so that every Piece stays in sight. */
     height: clamp(560px, 100svh, min(760px, 59.375vw));
-    --sky: linear-gradient(180deg, #121836 0%, #231f4a 42%, #42305a 68%, #6a4256 86%);
-    --foreground: #1c2c26;
-    background: var(--sky);
+    background: linear-gradient(180deg, #121836 0%, #231f4a 42%, #42305a 68%, #6a4256 86%);
   }
 
   /* The text sits on the sky but lets the pointer reach the Pieces around it. */
@@ -110,14 +108,11 @@ import PauseButton from './PauseButton.astro';
     .opening {
       /* One unit of the Landscape's compact frame, which is 390 units wide. */
       --unit: min(100vw / 390, 1.3px);
-      /* The foreground goes on under the Landscape, to hold the button clear of the Pieces. */
+      /* The Landscape's foreground goes on below it, to hold the button clear of the Pieces. */
       --button-strip: 60px;
       height: auto;
       min-height: min(760px, 100svh);
       padding-bottom: calc(474 * var(--unit) + var(--button-strip));
-      background:
-        linear-gradient(var(--foreground), var(--foreground)) bottom / 100% calc(var(--button-strip) + 1px) no-repeat,
-        var(--sky);
     }
   }
 </style>

@@ -22,16 +22,18 @@ interface Props {
   annotation: string;
   before?: string;
   after?: string;
+  /** The layer of land it stands on, if that layer shifts with scrolling. */
+  standsOn?: 'hills';
 }
 
-const { href, name, placement, annotation, before, after } = Astro.props;
+const { href, name, placement, annotation, before, after, standsOn } = Astro.props;
 const { wide, compact } = placement;
 
 const place = (transform: (layout: Layout) => string) =>
   `--wide: ${transform(wide)}; --compact: ${transform(compact)}`;
 ---
 
-<a href={href} aria-label={name}>
+<a href={href} aria-label={name} data-depth={standsOn}>
   <rect
     class="placed reach"
     width="1"
@@ -41,7 +43,7 @@ const place = (transform: (layout: Layout) => string) =>
   <g class="placed drawing" style={place(({ drawing }) => drawing ?? 'none')}>
     <slot />
   </g>
-  <text class="placed" style={place(({ annotationAt: [x, y] }) => `translate(${x}px, ${y}px)`)}
+  <text class="placed annotation" style={place(({ annotationAt: [x, y] }) => `translate(${x}px, ${y}px)`)}
     >{before && <tspan class="detail">{before}</tspan>}<tspan>{annotation}</tspan>{
       after && <tspan class="detail">{after}</tspan>
     }</text

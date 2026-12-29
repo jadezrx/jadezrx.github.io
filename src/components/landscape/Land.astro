@@ -1,0 +1,32 @@
+---
+/** One layer of land, as wide as the Landscape and mirrored on each side for wider windows. */
+interface Props {
+  name: 'mountains' | 'hills' | 'foreground';
+}
+
+const { name } = Astro.props;
+const land = await Astro.slots.render('default');
+---
+
+<!-- Its paths go 2 units past each side so that the mirrored copies join without a gap. Their --line stops at the
+     end of the ridge, so that no pencil line shows at the joins. -->
+<g class="range" data-depth={name} data-testid={name}>
+  <Fragment set:html={land} />
+  <!-- Real copies: a browser does not draw the arrival inside <use>. -->
+  <g class="copy" transform="scale(-1 1)" set:html={land} />
+  <g class="copy" transform="translate(2560) scale(-1 1)" set:html={land} />
+</g>
+
+<style>
+  .range {
+    /* The lake lies partly behind the foreground, which must not take its clicks. */
+    pointer-events: none;
+  }
+
+  /* The compact layout never shows them: a phone has less to draw. */
+  @media (width < 960px) {
+    .copy {
+      display: none;
+    }
+  }
+</style>
