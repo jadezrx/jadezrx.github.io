@@ -135,3 +135,23 @@ test('a visitor goes from a Piece to its results and back without a pointer', as
   await page.keyboard.press('Tab');
   await expect(focused(page)).toHaveAccessibleName(/^Live demo/);
 });
+
+test('moving on right after closing a Real Shot is not undone', async ({ page }) => {
+  await page.goto('/');
+  const scene = page.getByRole('article', { name: 'Finding the right tag' });
+  const opener = scene.getByRole('button', { name: realShot });
+  const demo = await scene.getByRole('link', { name: /^Live demo/ }).elementHandle();
+  // Safari does not focus a clicked button: this click does not either.
+  await opener.evaluate((button: HTMLElement) => button.click());
+  const returned = await page.getByRole('dialog').evaluate(async (dialog: HTMLDialogElement, link) => {
+    const closed = new Promise((resolve) => dialog.addEventListener('close', () => setTimeout(resolve), { once: true }));
+    dialog.close();
+    const { realShot } = (document.activeElement as HTMLElement).dataset;
+    // Faster than any visitor: before the page hears that the Real Shot is closed.
+    (link as HTMLElement).focus();
+    await closed;
+    return realShot === dialog.id;
+  }, demo);
+  expect(returned, 'the focus returns to the button').toBe(true);
+  await expect(focused(page)).toHaveAccessibleName(/^Live demo/);
+});

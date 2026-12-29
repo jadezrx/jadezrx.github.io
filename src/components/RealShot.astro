@@ -138,7 +138,11 @@ const several = images.length > 1;
     };
 
     opener.hidden = false;
-    opener.addEventListener('click', () => dialog.showModal());
+    opener.addEventListener('click', () => {
+      // Closing returns the focus to where it was. Safari does not focus a clicked button by itself.
+      opener.focus({ preventScroll: true });
+      dialog.showModal();
+    });
 
     for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-step]')) {
       button.addEventListener('click', () => show(current + Number(button.dataset.step)));
@@ -162,8 +166,6 @@ const several = images.length > 1;
     dialog.addEventListener('close', () => {
       show(0);
       setZoom(false);
-      // Safari does not focus a clicked button, so it would not return there by itself.
-      opener.focus({ preventScroll: true });
     });
   }
 </script>
