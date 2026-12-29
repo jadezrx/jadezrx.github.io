@@ -24,7 +24,7 @@ const roomy = matchMedia('(width >= 960px) and (hover: hover) and (pointer: fine
 let held: { travel: number; marks: HTMLElement[]; motion: gsap.Context } | undefined;
 
 /** Where the visitor was in the section. Kept while scrolling: a resize moves the page before it is announced. */
-let seen = look();
+let lastPosition = readPosition();
 
 /** How far the journey has gone, from 0 at the first Scene to 1 at the last. */
 const progress = (travel: number) =>
@@ -33,28 +33,28 @@ const progress = (travel: number) =>
 /** How many Scenes the visitor has reached. */
 function reached() {
   if (held) return Math.round(progress(held.travel) * last) + 1;
-  return scenes.filter((scene) => {
-    const { top, bottom } = scene.getBoundingClientRect();
-    return top < innerHeight / 2 || bottom <= innerHeight;
-  }).length;
+  // At the end of the page, the last Scenes cannot come any higher.
+  if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1) return scenes.length;
+  const line = Math.min(innerHeight / 2, 300);
+  return scenes.filter((scene) => scene.getBoundingClientRect().top < line).length;
 }
 
-function look() {
+function readPosition() {
   const { top, bottom } = section.getBoundingClientRect();
   return {
     width: innerWidth,
     height: innerHeight,
     top,
     bottom,
-    scene: Math.max(reached() - 1, 0),
+    count: reached(),
     progress: held && progress(held.travel),
   };
 }
 
-/** Lights the labels of the Scenes reached so far. */
-function follow() {
-  seen = look();
-  const count = reached();
+/** Lights the labels of the Scenes reached so far, and remembers the position. */
+function updateLabels() {
+  lastPosition = readPosition();
+  const { count } = lastPosition;
   labels.forEach((label, index) => {
     label.toggleAttribute('data-lit', index < count);
     const link = label.querySelector('a')!;
@@ -117,10 +117,10 @@ const scrollToScene = (index: number) => document.getElementById(addresses[index
 /** Chooses the layout for the window as it is now, and keeps the visitor where they were. */
 function arrange() {
   const canHold = roomy.matches && motionAllowed();
-  if (!held && !canHold) return follow();
+  if (!held && !canHold) return updateLabels();
 
-  const resized = seen.width !== innerWidth || seen.height !== innerHeight;
-  const before = resized ? seen : look();
+  const resized = lastPosition.width !== innerWidth || lastPosition.height !== innerHeight;
+  const before = resized ? lastPosition : readPosition();
   const place = scrollY;
 
   release();
@@ -134,13 +134,13 @@ function arrange() {
     scrollBy(0, bottom - innerHeight - (before.bottom - before.height));
   } else if (before.top <= 0) {
     if (held && before.progress !== undefined) scrollBy(0, top + before.progress * held.travel);
-    else if (held || before.progress !== undefined) scrollToScene(before.scene);
+    else if (held || before.progress !== undefined) scrollToScene(Math.max(before.count - 1, 0));
   }
   ScrollTrigger.update();
-  follow();
+  updateLabels();
 }
 
-/** What the keyboard reaches must be seen, and a browser cannot scroll to a Scene that travels. */
+/** The keyboard brings a whole Scene into view, and a browser cannot scroll to a Scene that travels. */
 section.addEventListener('focusin', (event) => {
   const target = event.target as HTMLElement;
   const index = scenes.findIndex((scene) => scene.contains(target));
@@ -149,7 +149,7 @@ section.addEventListener('focusin', (event) => {
   if (!held || index < 0 || target.closest('dialog') || fromRealShot || !target.matches(':focus-visible')) return;
   // After the browser's own scrolling, which would undo this one.
   requestAnimationFrame(() => {
-    const { left, right, top, bottom } = target.getBoundingClientRect();
+    const { left, right, top, bottom } = scenes[index].getBoundingClientRect();
     if (left >= 0 && right <= stage.clientWidth && top >= 0 && bottom <= innerHeight) return;
     if (!held || document.activeElement !== target) return;
     scrollToScene(index);
@@ -157,7 +157,7 @@ section.addEventListener('focusin', (event) => {
   });
 });
 
-addEventListener('scroll', follow, { passive: true });
+addEventListener('scroll', updateLabels, { passive: true });
 addEventListener('resize', arrange);
 onMotionChange(arrange);
 document.fonts.ready.then(arrange);

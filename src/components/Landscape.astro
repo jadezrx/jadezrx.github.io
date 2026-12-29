@@ -1,5 +1,5 @@
 ---
-import { projects, type Piece } from '../data/projects';
+import { projects, sceneAddress, type Piece } from '../data/projects';
 import Backdrop from './landscape/Backdrop.astro';
 import Character from './landscape/Character.astro';
 import Field from './landscape/Field.astro';
@@ -104,11 +104,12 @@ const character: Placement = {
 
   <Backdrop />
   {
-    projects.map(({ number, piece, title }) => {
+    projects.map((project) => {
+      const { number, piece, title } = project;
       const { Drawing, placement } = pieces[piece];
       return (
         <Landmark
-          href={`#sc-${number}`}
+          href={`#${sceneAddress(project)}`}
           name={`SC ${number} · ${piece}: ${title}`}
           before={`SC ${number} · `}
           annotation={piece}

@@ -1,5 +1,5 @@
 ---
-import type { Piece, Project } from '../data/projects';
+import { sceneAddress, type Piece, type Project } from '../data/projects';
 import ProjectLinks from './ProjectLinks.astro';
 import RealShot from './RealShot.astro';
 import FieldDrawing from './scene/FieldDrawing.astro';
@@ -40,7 +40,7 @@ const drawings: Record<Piece, { Drawing: typeof LakeDrawing; description: string
 const { project } = Astro.props;
 const { number, piece, place, camera, title, action, tools } = project;
 const { Drawing, description } = drawings[piece];
-const address = `sc-${number}`;
+const address = sceneAddress(project);
 ---
 
 <article id={address} tabindex="-1" aria-labelledby={`${address}-title`}>
@@ -79,7 +79,8 @@ const address = `sc-${number}`;
     background: var(--sheet);
     box-shadow: 0 14px 30px rgb(0 0 0 / 0.35);
     /* Clear of the labels, which stay at the top of the list. */
-    scroll-margin-top: 64px;
+    --below-labels: 64px;
+    scroll-margin-top: var(--below-labels);
   }
 
   /* Focused by its address, like the main content. The next Tab enters it. */
@@ -88,7 +89,7 @@ const address = `sc-${number}`;
   }
 
   .links :global(*) {
-    scroll-margin-top: 64px;
+    scroll-margin-top: var(--below-labels);
   }
 
   .holes {

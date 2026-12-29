@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { changedPixels } from './changedPixels';
 
 const scenes = [
   { piece: 'the lake', address: 'sc-01', title: 'Spotting algae blooms from space' },
@@ -31,18 +32,22 @@ async function arrive(page: Page, address = '') {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** Lets the browser show the effect of a scroll. */
+const settle = (page: Page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
 /** The Scene stays fully in sight: checked again once the browser has settled. */
 async function expectInView(page: Page, index: number) {
   await expect(sheet(page, index)).toBeInViewport({ ratio: 0.99 });
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await settle(page);
   await expect(sheet(page, index)).toBeInViewport({ ratio: 0.99 });
 }
 
 async function expectLit(page: Page, count: number) {
   for (const index of scenes.keys()) {
     const target = label(page, index);
-    if (index < count) await expect(target.locator('span').first()).toHaveCSS('background-color', lamp);
-    else await expect(target.locator('span').first()).not.toHaveCSS('background-color', lamp);
+    if (index < count) await expect(target.getByTestId('label')).toHaveCSS('background-color', lamp);
+    else await expect(target.getByTestId('label')).not.toHaveCSS('background-color', lamp);
   }
 }
 
@@ -153,7 +158,7 @@ test.describe('on a computer', () => {
     const start = await page.evaluate(() => scrollY);
     const at = async (distance: number) => {
       await page.evaluate((y) => scrollTo(0, y), start + distance);
-      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await settle(page);
       return (await box(page, 0)).x;
     };
     const origin = await at(0);
@@ -162,7 +167,7 @@ test.describe('on a computer', () => {
     expect(origin - (await at(900))).toBeCloseTo(step * 3, 0);
     expect(origin - (await at(1500))).toBeCloseTo(step * 5, 0);
     expect(origin - (await at(600))).toBeCloseTo(step * 2, 0);
-    // No forced stop: nothing pulls the page to a Scene once the visitor lets go.
+    // No forced stop, which only time can show: nothing pulls the page to a Scene once the visitor lets go.
     const left = await page.evaluate(() => scrollY);
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => scrollY)).toBe(left);
@@ -176,12 +181,12 @@ test.describe('on a computer', () => {
     const seen: number[] = [];
     const count = () =>
       labels(page).getByRole('link').evaluateAll(
-        (links, lamp) => links.filter((link) => getComputedStyle(link.querySelector('span')!).backgroundColor === lamp).length,
+        (links, lamp) => links.filter((link) => getComputedStyle(link.querySelector('[data-testid="label"]')!).backgroundColor === lamp).length,
         lamp,
       );
     for (let distance = 0; distance <= 2200; distance += 100) {
       await page.evaluate((y) => scrollTo(0, y), start + distance);
-      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await settle(page);
       const lit = await count();
       if (lit !== seen.at(-1)) seen.push(lit);
     }
@@ -193,20 +198,30 @@ test.describe('on a computer', () => {
   test('drawings shift slightly in depth while the Scenes travel', async ({ page }) => {
     await arrive(page, '#sc-02');
     await expectLayout(page, 'held');
-    const layers = () =>
-      sheet(page, 1).getByRole('img').evaluate((drawing) => {
-        const frame = drawing.getBoundingClientRect().x;
-        return [...drawing.children].map((layer) => layer.getBoundingClientRect().x - frame);
-      });
-    const before = await layers();
+    // The whole Scene moves too: only what shifts inside its frame can change the picture.
+    const drawing = sheet(page, 1).getByRole('img');
+    const look = async () => (await drawing.screenshot()).toString('base64');
+    const before = await look();
+    const { x, width, height } = (await drawing.boundingBox())!;
     await page.mouse.move(640, 400);
-    await page.mouse.wheel(0, 300);
-    const shifts = async () => (await layers()).map((x, layer) => x - before[layer]);
-    await expect.poll(async () => new Set((await shifts()).map(Math.round)).size).toBeGreaterThan(1);
-    for (const shift of await shifts()) expect(Math.abs(shift)).toBeLessThan(30);
+    await page.mouse.wheel(0, 200);
+    await expect.poll(async () => (await drawing.boundingBox())!.x).toBeCloseTo(x - 200, 0);
+    const changed = await changedPixels(page, before, await look());
+    expect(changed).toBeGreaterThan(200);
+    expect(changed, 'slightly').toBeLessThan((width * height) / 4);
   });
 
   reachesEveryScene();
+
+  test('Tab brings the whole Scene into view, not only its button', async ({ page }) => {
+    await page.setViewportSize({ width: 960, height: 720 });
+    await arrive(page, '#sc-01');
+    await expectInView(page, 0);
+    await sheet(page, 0).getByRole('button', { name: 'See the real shot' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(sheet(page, 1).getByRole('button', { name: 'See the real shot' })).toBeFocused();
+    await expectInView(page, 1);
+  });
 
   test('closing a Real Shot returns to the same position, even from a Scene cut by the edge', async ({ page }) => {
     await arrive(page, '#sc-02');
@@ -271,7 +286,6 @@ test.describe('on a computer', () => {
     const place = await page.evaluate(() => scrollY);
     await page.evaluate((y) => scrollTo(0, y), place + 700);
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(place + 700);
-    await page.waitForTimeout(300);
     await page.reload();
     await page.evaluate(() => document.fonts.ready);
     await expectLayout(page, 'held');
@@ -330,6 +344,18 @@ test.describe('with reduced motion', () => {
   test.describe('on a computer', () => {
     test.skip(({ isMobile }) => isMobile, 'computer only');
     reachesEveryScene();
+
+    test('in a tall window, only the Scenes reached are lit', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 1400 });
+      await arrive(page, '#projects');
+      for (const index of [0, 1, 2]) {
+        await label(page, index).click();
+        await expectInView(page, index);
+        await expectLit(page, index + 1);
+      }
+      await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+      await expectLit(page, 5);
+    });
   });
 });
 

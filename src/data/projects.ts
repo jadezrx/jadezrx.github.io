@@ -42,6 +42,9 @@ export interface Project {
   realShot?: RealShot;
 }
 
+/** Where the page finds a project's Scene. */
+export const sceneAddress = ({ number }: Project) => `sc-${number}`;
+
 export const projects: Project[] = [
   {
     number: '01',

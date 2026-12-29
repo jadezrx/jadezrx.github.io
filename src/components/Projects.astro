@@ -1,5 +1,5 @@
 ---
-import { projects } from '../data/projects';
+import { projects, sceneAddress } from '../data/projects';
 import Scene from './Scene.astro';
 ---
 
@@ -14,12 +14,12 @@ import Scene from './Scene.astro';
       <p aria-hidden="true">scene assembled:</p>
       <ul>
         {
-          projects.map(({ number, piece }) => (
+          projects.map((project) => (
             <li>
-              <a href={`#sc-${number}`} aria-label={piece}>
-                <span class="pill">
+              <a href={`#${sceneAddress(project)}`} aria-label={project.piece}>
+                <span class="pill" data-testid="label">
                   <span class="article">the </span>
-                  {piece.replace('the ', '')}
+                  {project.piece.replace('the ', '')}
                 </span>
               </a>
             </li>
