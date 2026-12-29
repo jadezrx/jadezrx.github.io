@@ -11,7 +11,7 @@ test('a visitor sees the name and the opening sentence on arrival', async ({ pag
 
 test('the menu offers only Projects and About, and the initials return to the top', async ({ page }) => {
   await page.goto('/');
-  const menu = page.getByRole('navigation');
+  const menu = page.getByRole('navigation', { name: 'Main' });
   await expect(menu.getByRole('link')).toHaveText(['JZ', 'Projects', 'About']);
 
   await menu.getByRole('link', { name: 'Projects' }).click();

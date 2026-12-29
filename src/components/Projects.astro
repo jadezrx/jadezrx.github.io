@@ -3,23 +3,54 @@ import { projects } from '../data/projects';
 import Scene from './Scene.astro';
 ---
 
-<section id="projects" class="wrap projects" aria-labelledby="projects-title">
-  <p class="label">Sequence 02 — The assembly</p>
-  <h2 id="projects-title">Projects</h2>
-  <ol>
-    {
-      projects.map((project) => (
-        <li>
-          <Scene project={project} />
-        </li>
-      ))
-    }
-  </ol>
+{/* A vertical list. Where the window allows it, scripts/sequence.ts turns it into the held storyboard. */}
+<section id="projects" class="projects" aria-labelledby="projects-title">
+  <div class="stage">
+    <header>
+      <p class="label">Sequence 02 — The assembly</p>
+      <h2 id="projects-title">Projects</h2>
+    </header>
+    <nav aria-label="Scenes assembled">
+      <p aria-hidden="true">scene assembled:</p>
+      <ul>
+        {
+          projects.map(({ number, piece }) => (
+            <li>
+              <a href={`#sc-${number}`} aria-label={piece}>
+                <span class="pill">
+                  <span class="article">the </span>
+                  {piece.replace('the ', '')}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="bar"></div>
+    <ol>
+      {
+        projects.map((project) => (
+          <li>
+            <Scene project={project} />
+          </li>
+        ))
+      }
+    </ol>
+  </div>
 </section>
+
+<script>
+  import '../scripts/sequence';
+</script>
 
 <style>
   .projects {
-    padding-block: 40px 80px;
+    position: relative;
+  }
+
+  .stage {
+    padding: 40px max(var(--gutter), (100% - 1120px) / 2) 80px;
   }
 
   h2 {
@@ -29,10 +60,168 @@ import Scene from './Scene.astro';
     line-height: 1;
   }
 
+  /* Stays at the top while the list goes by, so that the labels are seen lighting up. */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: fit-content;
+    margin: 20px -8px 0;
+    padding: 4px 8px;
+    background: var(--night);
+  }
+
+  nav p {
+    color: var(--blue-pencil);
+    font: 700 24px/1.2 var(--font-note);
+    white-space: nowrap;
+  }
+
+  ul {
+    display: flex;
+    gap: 8px;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .pill {
+    padding: 4px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    color: var(--haze);
+    font: 700 14px/1.4 var(--font-label);
+    white-space: nowrap;
+  }
+
+  [data-lit] .pill {
+    border-color: var(--lamp);
+    background: var(--lamp);
+    color: var(--night);
+  }
+
+  nav a:focus-visible {
+    outline: none;
+  }
+
+  nav a:focus-visible .pill {
+    outline: 2px solid var(--lamp);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    nav a:hover .pill {
+      border-color: var(--lamp);
+    }
+
+    nav li:not([data-lit]) a:hover .pill {
+      color: var(--lamp);
+    }
+  }
+
+  .bar {
+    display: none;
+  }
+
   ol {
     display: grid;
     gap: 32px;
     max-width: 600px;
-    margin-top: 32px;
+    margin-top: 16px;
+  }
+
+  @media (width < 768px) {
+    nav {
+      width: auto;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+    }
+
+    nav p,
+    .article {
+      display: none;
+    }
+
+    ul {
+      gap: 4px;
+    }
+
+    .pill {
+      padding-inline: clamp(5px, 2vw, 12px);
+      font-size: clamp(12px, 3.6vw, 14px);
+    }
+  }
+
+  /* Held: the stage stays in the window while the section, made taller, scrolls behind it. */
+  .projects[data-held] {
+    height: calc(100vh + var(--travel, 0px));
+  }
+
+  [data-held] .stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: end;
+    min-height: 100vh;
+    padding-block: 8px 12px;
+    /* Not "hidden", which focus and addresses could still scroll sideways. */
+    overflow: clip;
+  }
+
+  [data-held] h2 {
+    margin-top: 0;
+    font-size: clamp(40px, 40vh - 216px, 88px);
+  }
+
+  @media (width < 1120px) {
+    [data-held] nav p {
+      display: none;
+    }
+  }
+
+  [data-held] nav {
+    position: static;
+    margin: 0;
+    padding: 0;
+  }
+
+  [data-held] .bar {
+    display: block;
+    grid-column: 1 / -1;
+    height: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+    background: var(--line);
+  }
+
+  [data-held] ol {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 48px;
+    min-width: 0;
+    max-width: none;
+    margin-top: 0;
+  }
+
+  [data-held] ol > li {
+    display: grid;
+    flex: 0 0 600px;
+  }
+
+  /* Where the page scrolls to for each Scene while the section is held. */
+  .projects :global(.mark) {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
   }
 </style>

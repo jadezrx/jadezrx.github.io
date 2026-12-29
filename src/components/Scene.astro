@@ -43,7 +43,7 @@ const { Drawing, description } = drawings[piece];
 const address = `sc-${number}`;
 ---
 
-<article id={address} aria-labelledby={`${address}-title`}>
+<article id={address} tabindex="-1" aria-labelledby={`${address}-title`}>
   <svg class="holes" viewBox="0 0 220 16" aria-hidden="true">
     <rect y="2" width="40" height="12" rx="6"></rect>
     <circle cx="110" cy="8" r="8"></circle>
@@ -56,8 +56,8 @@ const address = `sc-${number}`;
   <h3 id={`${address}-title`}>{title}</h3>
   <div class="frame">
     <svg viewBox="0 0 540 230" role="img" aria-label={description}>
-      <path d="M-60 207A330 77 0 0 1 600 207V230H-60z" fill="#26463f"></path>
-      <Drawing />
+      <path d="M-60 207A330 77 0 0 1 600 207V230H-60z" fill="#26463f" data-depth="hill"></path>
+      <g data-depth="drawing"><Drawing /></g>
     </svg>
     <p class="camera">{camera}</p>
   </div>
@@ -78,7 +78,17 @@ const address = `sc-${number}`;
     padding: 10px clamp(20px, 4vw, 30px) 24px;
     background: var(--sheet);
     box-shadow: 0 14px 30px rgb(0 0 0 / 0.35);
-    scroll-margin-top: 24px;
+    /* Clear of the labels, which stay at the top of the list. */
+    scroll-margin-top: 64px;
+  }
+
+  /* Focused by its address, like the main content. The next Tab enters it. */
+  article:focus {
+    outline: none;
+  }
+
+  .links :global(*) {
+    scroll-margin-top: 64px;
   }
 
   .holes {

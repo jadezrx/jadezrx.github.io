@@ -8,6 +8,8 @@ const realShot = (page: Page, title = lakeErie) => page.getByRole('dialog', { na
 async function open(page: Page, title = lakeErie) {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
+  // As a visitor would: a Scene further along the held section is not on screen yet.
+  await page.getByRole('link', { name: `: ${title}` }).first().click();
   await opener(page, title).click();
   await expect(realShot(page, title)).toBeVisible();
 }
