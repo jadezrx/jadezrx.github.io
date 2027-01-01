@@ -199,7 +199,7 @@ export const projects: Project[] = [
       found:
         'The hard part is that nothing is counted the same way: books have pages, webtoons have chapters, shows have seasons and episodes, films have nothing. One library now handles all five types.',
       next: 'Add a year in review: the start and finish dates are already saved for it.',
-      credit: 'Posters belong to their owners and come from public catalogs: every.film, TVmaze and AniList.',
+      credit: 'Posters belong to their owners and come from public catalogs: TMDB, TVmaze and AniList.',
     },
   },
 ];
